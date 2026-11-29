@@ -443,7 +443,7 @@ def init(
               others remain unchanged.
 
             When using non-OpenAI providers via the Braintrust Gateway, set this to the
-            appropriate model string (e.g., "claude-3-5-sonnet-20241022").
+            appropriate model string (e.g., "claude-sonnet-4-6").
 
     Example:
         String form (backward compatible)::
@@ -462,7 +462,7 @@ def init(
                     base_url=os.getenv("BRAINTRUST_AI_GATEWAY_URL") or "https://gateway.braintrust.dev",
                 ),
                 default_model={
-                    "completion": "claude-3-5-sonnet-20241022",
+                    "completion": "claude-sonnet-4-6",
                     "embedding": "text-embedding-3-large",
                 },
             )

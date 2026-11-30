@@ -209,7 +209,7 @@ export interface InitOptions {
    *   are updated; others remain unchanged.
    *
    * When using non-OpenAI providers via the Braintrust Gateway, set this to
-   * the appropriate model string (e.g., "claude-3-5-sonnet-20241022").
+   * the appropriate model string (e.g., "claude-sonnet-4-6").
    *
    * @example
    * // String form (backward compatible)
@@ -219,7 +219,7 @@ export interface InitOptions {
    * // Object form: set both models
    * init({
    *   defaultModel: {
-   *     completion: "claude-3-5-sonnet-20241022",
+   *     completion: "claude-sonnet-4-6",
    *     embedding: "text-embedding-3-large"
    *   }
    * })
@@ -269,7 +269,7 @@ export interface InitOptions {
  *     baseURL: process.env.BRAINTRUST_AI_GATEWAY_URL || "https://gateway.braintrust.dev",
  *   }),
  *   defaultModel: {
- *     completion: "claude-3-5-sonnet-20241022",
+ *     completion: "claude-sonnet-4-6",
  *     embedding: "text-embedding-3-large",
  *   },
  * });

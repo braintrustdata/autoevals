@@ -10,7 +10,7 @@ Example::
 
     init(
         client=LiteLLMClient(),
-        default_model="anthropic/claude-3-5-sonnet-20241022",
+        default_model="anthropic/claude-sonnet-4-6",
     )
 
     evaluator = Factuality()

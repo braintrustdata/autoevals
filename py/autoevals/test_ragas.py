@@ -282,3 +282,19 @@ def test_answer_correctness_skips_zero_weight_factuality(monkeypatch, is_async):
     assert result.score == pytest.approx(2 / 3)
     assert result.metadata["factuality"] is None
     assert result.metadata["answer_similarity_score"] == result.score
+
+
+@pytest.mark.parametrize("is_async", [False, True])
+def test_answer_correctness_rejects_null_from_enabled_judge(monkeypatch, is_async):
+    async def null_async_response(**kwargs):
+        return None
+
+    monkeypatch.setattr(ragas_module, "load_function_call_request", lambda **kwargs: None)
+    monkeypatch.setattr(ragas_module, "aload_function_call_request", null_async_response)
+    scorer = AnswerCorrectness(answer_similarity_weight=0)
+    inputs = dict(input="Complete the word", output="cat", expected="cut")
+    with pytest.raises(TypeError):
+        if is_async:
+            asyncio.run(scorer.eval_async(**inputs))
+        else:
+            scorer.eval(**inputs)

@@ -1405,7 +1405,7 @@ class AnswerCorrectness(OpenAILLMScorer):
         self.answer_similarity_weight = answer_similarity_weight
 
     def _postprocess(self, factuality, similarity):
-        factuality_score = compute_f1_score(factuality) if factuality is not None else 0
+        factuality_score = compute_f1_score(factuality) if self.factuality_weight else 0
         similarity_score = 0 if similarity is None else similarity.score
 
         score = (self.factuality_weight * factuality_score + self.answer_similarity_weight * (similarity_score)) / (

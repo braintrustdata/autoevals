@@ -866,8 +866,9 @@ export const AnswerCorrectness: ScorerWithPartial<
     embeddingModel?: string;
   }
 > = makePartial(async (args) => {
+  const { chatArgs, client, ...inputs } = parseArgs(args);
   const { input, output, expected } = checkRequired(
-    { input: args.input, output: args.output, expected: args.expected },
+    { input: inputs.input, output: inputs.output, expected: inputs.expected },
     "AnswerCorrectness",
   );
 
@@ -882,38 +883,39 @@ export const AnswerCorrectness: ScorerWithPartial<
     throw new Error("Weights must be non-negative");
   }
 
-  async function classifyFactuality() {
-    if (factualityWeight === 0) return null;
-    const { chatArgs, client } = parseArgs(args);
-    const response = await client.chat.completions.create({
-      ...chatArgs,
-      messages: [
-        {
-          role: "user",
-          content: mustache.render(CORRECTNESS_PROMPT, {
-            question: input,
-            answer: output,
-            ground_truth: expected,
-          }),
-        },
-      ],
-      tools: [
-        zodFunction({
-          name: "classify_statements",
-          description: "Classify statements as TP, FP, or FN",
-          parameters: answerCorrectnessClassificationSchema,
-        }),
-      ],
-      tool_choice: {
-        type: "function",
-        function: { name: "classify_statements" },
-      },
-    });
-    return answerCorrectnessClassificationSchema.parse(mustParseArgs(response));
-  }
-
   const [factuality, answerSimilarityResult] = await Promise.all([
-    classifyFactuality(),
+    factualityWeight === 0
+      ? null
+      : client.chat.completions
+          .create({
+            ...chatArgs,
+            messages: [
+              {
+                role: "user",
+                content: mustache.render(CORRECTNESS_PROMPT, {
+                  question: input,
+                  answer: output,
+                  ground_truth: expected,
+                }),
+              },
+            ],
+            tools: [
+              zodFunction({
+                name: "classify_statements",
+                description: "Classify statements as TP, FP, or FN",
+                parameters: answerCorrectnessClassificationSchema,
+              }),
+            ],
+            tool_choice: {
+              type: "function",
+              function: { name: "classify_statements" },
+            },
+          })
+          .then((response) =>
+            answerCorrectnessClassificationSchema.parse(
+              mustParseArgs(response),
+            ),
+          ),
     answerSimilarityWeight === 0
       ? null
       : answerSimilarity({

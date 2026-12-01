@@ -1,7 +1,15 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { OpenAI } from "openai";
-import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  test,
+  vi,
+} from "vitest";
 import {
   AnswerCorrectness,
   AnswerRelevancy,
@@ -247,6 +255,7 @@ describe("AnswerCorrectness custom embedding model", () => {
 
   afterEach(() => {
     server.resetHandlers();
+    vi.unstubAllEnvs();
     init();
   });
 
@@ -265,7 +274,9 @@ describe("AnswerCorrectness custom embedding model", () => {
         );
       }),
     );
-    init({ client: new OpenAI({ apiKey: "test-api-key" }) });
+    init();
+    vi.stubEnv("OPENAI_API_KEY", undefined);
+    vi.stubEnv("BRAINTRUST_API_KEY", undefined);
 
     const result = await AnswerCorrectness({
       input: "Complete the word",

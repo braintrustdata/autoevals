@@ -866,9 +866,8 @@ export const AnswerCorrectness: ScorerWithPartial<
     embeddingModel?: string;
   }
 > = makePartial(async (args) => {
-  const { chatArgs, client, ...inputs } = parseArgs(args);
   const { input, output, expected } = checkRequired(
-    { input: inputs.input, output: inputs.output, expected: inputs.expected },
+    { input: args.input, output: args.output, expected: args.expected },
     "AnswerCorrectness",
   );
 
@@ -883,12 +882,17 @@ export const AnswerCorrectness: ScorerWithPartial<
     throw new Error("Weights must be non-negative");
   }
 
+  // The default embedding scorer uses provider configuration as well.
+  const provider =
+    factualityWeight > 0 || !args.answerSimilarity
+      ? parseArgs(args)
+      : undefined;
   const [factuality, answerSimilarityResult] = await Promise.all([
-    factualityWeight === 0
+    !provider || factualityWeight === 0
       ? null
-      : client.chat.completions
+      : provider.client.chat.completions
           .create({
-            ...chatArgs,
+            ...provider.chatArgs,
             messages: [
               {
                 role: "user",

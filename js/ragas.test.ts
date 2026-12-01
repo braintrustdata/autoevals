@@ -254,6 +254,33 @@ describe("AnswerCorrectness custom embedding model", () => {
     server.close();
   });
 
+  test("a zero-weight factuality judge makes no chat request", async () => {
+    let requests = 0;
+    server.use(
+      http.post("https://api.openai.com/v1/chat/completions", () => {
+        requests++;
+        return HttpResponse.json(
+          { error: { message: "Judge unavailable" } },
+          { status: 400 },
+        );
+      }),
+    );
+    init({ client: new OpenAI({ apiKey: "test-api-key" }) });
+
+    const result = await AnswerCorrectness({
+      input: "Complete the word",
+      output: "cat",
+      expected: "cut",
+      factualityWeight: 0,
+      answerSimilarityWeight: 2,
+      answerSimilarity: () => ({ name: "local", score: 2 / 3 }),
+    });
+
+    expect(requests).toBe(0);
+    expect(result.score).toBeCloseTo(2 / 3);
+    expect(result.metadata?.factuality).toBeNull();
+  });
+
   test("AnswerCorrectness uses custom embedding model", async () => {
     let capturedEmbeddingModel: string | undefined;
 

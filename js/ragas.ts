@@ -866,10 +866,8 @@ export const AnswerCorrectness: ScorerWithPartial<
     embeddingModel?: string;
   }
 > = makePartial(async (args) => {
-  const { chatArgs, client, ...inputs } = parseArgs(args);
-
   const { input, output, expected } = checkRequired(
-    { input: inputs.input, output: inputs.output, expected: inputs.expected },
+    { input: args.input, output: args.output, expected: args.expected },
     "AnswerCorrectness",
   );
 
@@ -884,8 +882,10 @@ export const AnswerCorrectness: ScorerWithPartial<
     throw new Error("Weights must be non-negative");
   }
 
-  const [factualityResponse, answerSimilarityResult] = await Promise.all([
-    client.chat.completions.create({
+  async function classifyFactuality() {
+    if (factualityWeight === 0) return null;
+    const { chatArgs, client } = parseArgs(args);
+    const response = await client.chat.completions.create({
       ...chatArgs,
       messages: [
         {
@@ -908,7 +908,12 @@ export const AnswerCorrectness: ScorerWithPartial<
         type: "function",
         function: { name: "classify_statements" },
       },
-    }),
+    });
+    return answerCorrectnessClassificationSchema.parse(mustParseArgs(response));
+  }
+
+  const [factuality, answerSimilarityResult] = await Promise.all([
+    classifyFactuality(),
     answerSimilarityWeight === 0
       ? null
       : answerSimilarity({
@@ -919,10 +924,7 @@ export const AnswerCorrectness: ScorerWithPartial<
         }),
   ]);
 
-  const factuality = answerCorrectnessClassificationSchema.parse(
-    mustParseArgs(factualityResponse),
-  );
-  const factualityScore = computeF1Score(factuality);
+  const factualityScore = factuality ? computeF1Score(factuality) : 0;
   const answerSimilarityScore = answerSimilarityResult?.score ?? 0;
 
   const score =

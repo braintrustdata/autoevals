@@ -3,8 +3,8 @@ prompt: |-
   {{recording}}
   [Transcript]: {{trajectory}}
 
-  Did the agent cut the user off or talk over them? Count the agent starting to speak before the user had finished, including in a pause mid-thought where speech-to-text ended the user's turn early; count it only if the recording shows the user had not finished. Also count the agent talking on after the user broke in, unless it stopped at once. Count it even if the call went on fine. Do not count short acknowledgements from either side. In your reasoning, give the MM:SS time in the recording of each moment your answer rests on.
+  Was the call free of the agent cutting the user off or talking over them? Count the agent starting to speak before the user had finished, including in a pause mid-thought where speech-to-text ended the user's turn early; count it only if the recording shows the user had not finished. Also count the agent talking on after the user broke in, unless it stopped at once. Count it even if the call went on fine. Do not count short acknowledgements from either side. In your reasoning, give the MM:SS time in the recording of each moment your answer rests on.
 choice_scores:
-  "Y": 0.0
-  "N": 1.0
+  "Y": 1.0
+  "N": 0.0
 model: gemini-4-argon

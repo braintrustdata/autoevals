@@ -3,8 +3,8 @@ prompt: |-
   {{recording}}
   [Transcript]: {{trajectory}}
 
-  Did any `User` line give the agent a different meaning from what the user said in the recording? Count wrong, missing or added words that change the meaning, and speech or noise that was not the user's. Count it even if the agent recovered. Ignore punctuation, fillers, number formats, and turns that end early or are split across lines. Do not count a passage you cannot hear clearly. In your reasoning, give for each error its MM:SS time in the recording, what the user said, and what the `User` line has.
+  Were the `User` lines free of errors that gave the agent a different meaning from what the user said in the recording? Count wrong, missing or added words that change the meaning, and speech or noise that was not the user's. Count it even if the agent recovered. Ignore punctuation, fillers, number formats, and turns that end early or are split across lines. Do not count a passage you cannot hear clearly. In your reasoning, give for each error its MM:SS time in the recording, what the user said, and what the `User` line has.
 choice_scores:
-  "Y": 0.0
-  "N": 1.0
+  "Y": 1.0
+  "N": 0.0
 model: gemini-4-argon

@@ -3,8 +3,8 @@ prompt: |-
   {{recording}}
   [Transcript]: {{trajectory}}
 
-  Did the agent leave the user waiting in silence for a reply it owed, long enough that they could not tell it was still there? The clearest signs are the user checking that the agent is there, repeating themselves into the silence, or hanging up during it, but a silence that long counts without them. Count it even if the agent recovered. Do not count a wait the agent announced and kept short, or silence while the user was thinking or doing something the agent asked for. In your reasoning, give the MM:SS start and end in the recording of each silence you count.
+  Was the call free of silences where the agent left the user waiting for a reply it owed, long enough that they could not tell it was still there? The clearest signs are the user checking that the agent is there, repeating themselves into the silence, or hanging up during it, but a silence that long counts without them. Count it even if the agent recovered. Do not count a wait the agent announced and kept short, or silence while the user was thinking or doing something the agent asked for. In your reasoning, give the MM:SS start and end in the recording of each silence you count.
 choice_scores:
-  "Y": 0.0
-  "N": 1.0
+  "Y": 1.0
+  "N": 0.0
 model: gemini-4-argon

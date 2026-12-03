@@ -69,6 +69,8 @@ YAML templates in `templates/` define LLM classifier prompts. Templates use Must
 - Tool-based response parsing via `select_choice` function
 - Score mapping from choice letters to numeric scores
 
+Phrase a Y/N template's question so Y is the good outcome and scores 1, so a choice means the same in every scorer.
+
 ### Python Scorer Pattern
 
 ```python

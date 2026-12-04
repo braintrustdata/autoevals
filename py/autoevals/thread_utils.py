@@ -142,10 +142,12 @@ def _format_tool_result(
         lines.append("  Args:")
         lines.append(f"    {_truncate_middle(args, 500)}")
 
+    lower_content = result_content.lower()
+    # An "error" field that is null, false or "" reports that the call succeeded.
     is_error = (
-        "error:" in result_content.lower()
-        or '"error"' in result_content.lower()
-        or result_content.lower().startswith("error")
+        "error:" in lower_content
+        or re.search(r'"error"(?!\s*:\s*(?:null|false|""))', lower_content) is not None
+        or lower_content.startswith("error")
     )
     if is_error:
         lines.append("  Error:")

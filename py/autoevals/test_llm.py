@@ -107,6 +107,24 @@ def test_render_messages_with_thread_variables():
     assert rendered[6]["content"].startswith("Messages:\n- user: Hello, how are you?")
 
 
+@pytest.mark.parametrize(
+    ("output", "label"),
+    [
+        ('{"rows": [1], "error": null}', "Result"),
+        ('{"error": false, "rows": [1]}', "Result"),
+        ('{"rows": [1], "error": ""}', "Result"),
+        ('{"error": "not found"}', "Error"),
+        ('{"error": {"code": 404}}', "Error"),
+        ('{"error": null, "errors": [{"error": "not found"}]}', "Error"),
+    ],
+)
+def test_thread_labels_tool_output(output, label):
+    part = {"type": "tool_result", "tool_call_id": "call_1", "tool_name": "query", "output": output}
+    thread_vars = compute_thread_template_vars([{"role": "tool", "content": [part]}])
+
+    assert str(thread_vars["thread"]) == f"Tool (query):\n  {label}:\n    {output}"
+
+
 def test_thread_template_detection_and_split_thread_vars():
     assert template_uses_thread_variables("{{thread_with_system}}")
 

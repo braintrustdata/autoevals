@@ -52,3 +52,4 @@ jobs:
           api_key: ${{ secrets.BRAINTRUST_API_KEY }}
           runtime: node
           root: evals
+          terminate_on_failure: true

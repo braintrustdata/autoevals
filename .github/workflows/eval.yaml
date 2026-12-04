@@ -47,7 +47,7 @@ jobs:
         run: pnpm build
 
       - name: Run Evals
-        uses: braintrustdata/eval-action@7261988a78f0ff2fce48f8391660cc1def04ad61 # v2.1.1
+        uses: braintrustdata/eval-action@e380ca2c4ac3a2226bd08789847d222ce53d7807 # v3.0.0
         with:
           api_key: ${{ secrets.BRAINTRUST_API_KEY }}
           runtime: node

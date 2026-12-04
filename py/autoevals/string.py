@@ -175,10 +175,8 @@ class EmbeddingSimilarity(ScorerWithPartial):
         if expected is None:
             raise ValueError("EmbeddingSimilarity requires an expected value")
 
-        output_embedding_p = self._a_embed(output)
-        expected_embedding_p = self._a_embed(expected)
-
-        output_result, expected_result = await output_embedding_p, await expected_embedding_p
+        output_result = await self._a_embed(output)
+        expected_result = await self._a_embed(expected)
         return Score(
             name=self._name(),
             score=self.scale_score(

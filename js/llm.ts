@@ -424,6 +424,7 @@ export function LLMClassifierFromSpec<RenderArgs>(
     useCoT: spec.use_cot,
     temperature: spec.temperature,
     maxTokens: spec.max_tokens,
+    reasoningEffort: spec.reasoning_effort,
   });
 }
 

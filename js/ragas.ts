@@ -866,10 +866,8 @@ export const AnswerCorrectness: ScorerWithPartial<
     embeddingModel?: string;
   }
 > = makePartial(async (args) => {
-  const { chatArgs, client, ...inputs } = parseArgs(args);
-
   const { input, output, expected } = checkRequired(
-    { input: inputs.input, output: inputs.output, expected: inputs.expected },
+    { input: args.input, output: args.output, expected: args.expected },
     "AnswerCorrectness",
   );
 
@@ -884,31 +882,44 @@ export const AnswerCorrectness: ScorerWithPartial<
     throw new Error("Weights must be non-negative");
   }
 
-  const [factualityResponse, answerSimilarityResult] = await Promise.all([
-    client.chat.completions.create({
-      ...chatArgs,
-      messages: [
-        {
-          role: "user",
-          content: mustache.render(CORRECTNESS_PROMPT, {
-            question: input,
-            answer: output,
-            ground_truth: expected,
-          }),
-        },
-      ],
-      tools: [
-        zodFunction({
-          name: "classify_statements",
-          description: "Classify statements as TP, FP, or FN",
-          parameters: answerCorrectnessClassificationSchema,
-        }),
-      ],
-      tool_choice: {
-        type: "function",
-        function: { name: "classify_statements" },
-      },
-    }),
+  // The default embedding scorer uses provider configuration as well.
+  const provider =
+    factualityWeight > 0 || !args.answerSimilarity
+      ? parseArgs(args)
+      : undefined;
+  const [factuality, answerSimilarityResult] = await Promise.all([
+    !provider || factualityWeight === 0
+      ? null
+      : provider.client.chat.completions
+          .create({
+            ...provider.chatArgs,
+            messages: [
+              {
+                role: "user",
+                content: mustache.render(CORRECTNESS_PROMPT, {
+                  question: input,
+                  answer: output,
+                  ground_truth: expected,
+                }),
+              },
+            ],
+            tools: [
+              zodFunction({
+                name: "classify_statements",
+                description: "Classify statements as TP, FP, or FN",
+                parameters: answerCorrectnessClassificationSchema,
+              }),
+            ],
+            tool_choice: {
+              type: "function",
+              function: { name: "classify_statements" },
+            },
+          })
+          .then((response) =>
+            answerCorrectnessClassificationSchema.parse(
+              mustParseArgs(response),
+            ),
+          ),
     answerSimilarityWeight === 0
       ? null
       : answerSimilarity({
@@ -919,10 +930,7 @@ export const AnswerCorrectness: ScorerWithPartial<
         }),
   ]);
 
-  const factuality = answerCorrectnessClassificationSchema.parse(
-    mustParseArgs(factualityResponse),
-  );
-  const factualityScore = computeF1Score(factuality);
+  const factualityScore = factuality ? computeF1Score(factuality) : 0;
   const answerSimilarityScore = answerSimilarityResult?.score ?? 0;
 
   const score =

@@ -12,6 +12,7 @@ on:
     #   - "evals/**"
 
 permissions:
+  pull-requests: write
   contents: read
 
 jobs:
@@ -51,4 +52,3 @@ jobs:
           api_key: ${{ secrets.BRAINTRUST_API_KEY }}
           runtime: node
           root: evals
-          package_manager: pnpm

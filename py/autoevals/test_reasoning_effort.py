@@ -1,8 +1,10 @@
 """Tests for reasoning parameter support."""
 
+import os
+
 import pytest
 
-from autoevals.llm import LLMClassifier
+from autoevals.llm import SCRIPT_DIR, LLMClassifier
 
 
 def test_reasoning_effort_in_constructor():
@@ -119,3 +121,21 @@ def test_reasoning_budget_not_set_by_default():
     )
 
     assert "reasoning_budget" not in classifier.extra_args
+
+
+@pytest.mark.parametrize(
+    "template",
+    [
+        "voice_task_completion",
+        "voice_transcription_accuracy",
+        "voice_dead_air",
+        "voice_interruptions",
+        "voice_delivery",
+    ],
+)
+def test_voice_templates_judge_with_neon_at_low_effort(template):
+    """Gemini 4 Argon is rerouted to Gemini 4 Carbon on 2026-12-15 (ENG-162)."""
+    classifier = LLMClassifier.from_spec_file(template, os.path.join(SCRIPT_DIR, "templates", f"{template}.yaml"))
+
+    assert classifier.model == "gemini-4-neon"
+    assert classifier.extra_args.get("reasoning_effort") == "low"

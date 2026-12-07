@@ -3,7 +3,7 @@ packages:
   - evals
 
 ignoredBuiltDependencies:
-  - duckdb
+  - braintrust
   - esbuild
   - msw
 

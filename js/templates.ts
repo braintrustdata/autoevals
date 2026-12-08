@@ -1,5 +1,6 @@
 import { z } from "zod/v3";
 import * as yaml from "js-yaml";
+import type { ReasoningEffort } from "openai/resources/shared";
 
 import battle from "../templates/battle.yaml";
 import closed_q_a from "../templates/closed_q_a.yaml";
@@ -23,7 +24,9 @@ export const modelGradedSpecSchema = z.object({
   use_cot: z.boolean().optional(),
   temperature: z.number().optional(),
   max_tokens: z.number().optional(),
-  reasoning_effort: z.enum(["minimal", "low", "medium", "high"]).optional(),
+  reasoning_effort: z
+    .custom<ReasoningEffort>((value) => typeof value === "string")
+    .optional(),
 });
 
 export type ModelGradedSpec = z.infer<typeof modelGradedSpecSchema>;

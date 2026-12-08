@@ -32,8 +32,8 @@ jobs:
         run: uv run --all-extras python -m build
       - name: Check package metadata
         run: uv run --all-extras python -m twine check dist/*
-      - name: Test with pytest
-        run: uv run --all-extras pytest
+      - name: Test with nox
+        run: uv run --all-extras nox
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}

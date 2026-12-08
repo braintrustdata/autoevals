@@ -30,6 +30,8 @@ uv sync --all-extras                 # Sync all optional dependency groups (CI-s
 uv run --extra dev --extra scipy pytest                              # Run Python tests
 uv run --extra dev --extra scipy pytest py/autoevals/test_llm.py      # Run single test file
 uv run --extra dev --extra scipy pytest -k "test_name"               # Run tests matching pattern
+uv run --extra dev nox                                                # Run tests against each openai version (latest from uv.lock + [tool.autoevals.matrix])
+uv run --extra dev nox -s "test_openai(2.54.0)" -- -k "test_name"      # Run one nox session, passing args to pytest
 uv run --all-extras python -m build                                   # Build Python package
 uv run --all-extras python -m twine check dist/*                      # Check package metadata
 ```
@@ -104,7 +106,7 @@ Tests require:
 ## Testing Notes
 
 - Before merging a new scorer or prompt change, run it on real traces and report how it scored them. Passing mocked tests don't show that the prompt judges correctly.
-- Python tests use `pytest` with `respx` for HTTP mocking
+- Python tests use `pytest` with `respx` for HTTP mocking. With openai 3, which uses httpx2, `conftest.py` switches respx to the `httpcore2` mocker from `pytest-httpx2`
 - TypeScript tests use `vitest` with `msw` for HTTP mocking
 - Tests that call real LLM APIs need valid API keys
 - Test files are colocated: `test_*.py` (Python), `*.test.ts` (TypeScript)

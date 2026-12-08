@@ -1,8 +1,16 @@
 """Pytest configuration and fixtures for autoevals tests."""
 
+import openai
 import pytest
 import respx
+import respx.mocks
 from httpx import Response
+
+if int(openai.__version__.split(".")[0]) >= 3:
+    # openai 3 sends requests through httpx2, which respx only intercepts with the httpcore2 mocker.
+    import pytest_httpx2  # noqa: F401
+
+    respx.mocks.DEFAULT_MOCKER = "httpcore2"
 
 
 @pytest.fixture

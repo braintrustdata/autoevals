@@ -502,7 +502,7 @@ class LLMClassifier(OpenAILLMClassifier):
         if spec.reasoning_effort is not None:
             spec_kwargs["reasoning_effort"] = spec.reasoning_effort
         # kwargs can override spec values
-        return cls(name, spec.prompt, spec.choice_scores, client=client, **spec_kwargs, **kwargs)
+        return cls(name, spec.prompt, spec.choice_scores, client=client, **{**spec_kwargs, **kwargs})
 
     @classmethod
     def from_spec_file(cls, name: str, path: str, client: Client | None = None, **kwargs):

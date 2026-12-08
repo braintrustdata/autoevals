@@ -130,3 +130,15 @@ def test_voice_template_judges_with_neon_at_low_effort():
 
     assert classifier.model == "gemini-4-neon"
     assert classifier.extra_args.get("reasoning_effort") == "low"
+
+
+def test_voice_template_judge_settings_can_be_overridden():
+    classifier = LLMClassifier.from_spec_file(
+        "VoiceDeadAir",
+        os.path.join(SCRIPT_DIR, "templates", "voice_dead_air.yaml"),
+        model="gemini-4-hydrogen",
+        reasoning_effort="high",
+    )
+
+    assert classifier.model == "gemini-4-hydrogen"
+    assert classifier.extra_args.get("reasoning_effort") == "high"

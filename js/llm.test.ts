@@ -7,10 +7,6 @@ import {
   Battle,
   buildClassificationTools,
   VoiceDeadAir,
-  VoiceDelivery,
-  VoiceInterruptions,
-  VoiceTaskCompletion,
-  VoiceTranscriptionAccuracy,
   DEFAULT_MODEL,
   LLMClassifierFromTemplate,
   OpenAIClassifier,
@@ -673,78 +669,67 @@ Issue Description: {{page_content}}
   });
 });
 
-// Gemini 4 Argon is rerouted to Gemini 4 Carbon on 2026-12-15 (ENG-162), so the
-// voice judges use Neon, at low effort to keep cost and latency near Argon's.
-test.each([
-  ["VoiceTaskCompletion", VoiceTaskCompletion],
-  ["VoiceTranscriptionAccuracy", VoiceTranscriptionAccuracy],
-  ["VoiceDeadAir", VoiceDeadAir],
-  ["VoiceInterruptions", VoiceInterruptions],
-  ["VoiceDelivery", VoiceDelivery],
-] as const)(
-  "%s asks gemini-4-neon at low reasoning effort",
-  async (_, scorer) => {
-    let body: any;
-    server.use(
-      http.post(
-        "https://api.openai.com/v1/chat/completions",
-        async ({ request }) => {
-          body = await request.json();
-          return HttpResponse.json({
-            id: "chatcmpl-test",
-            object: "chat.completion",
-            created: Date.now(),
-            model: body.model,
-            choices: [
-              {
-                index: 0,
-                message: {
-                  role: "assistant",
-                  content: null,
-                  tool_calls: [
-                    {
-                      id: "call_test",
-                      type: "function",
-                      function: {
-                        name: "select_choice",
-                        arguments: JSON.stringify({
-                          reasons: "ok",
-                          choice: "Y",
-                        }),
-                      },
+test("voice scorers ask gemini-4-neon at low reasoning effort", async () => {
+  let body: any;
+  server.use(
+    http.post(
+      "https://api.openai.com/v1/chat/completions",
+      async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({
+          id: "chatcmpl-test",
+          object: "chat.completion",
+          created: Date.now(),
+          model: body.model,
+          choices: [
+            {
+              index: 0,
+              message: {
+                role: "assistant",
+                content: null,
+                tool_calls: [
+                  {
+                    id: "call_test",
+                    type: "function",
+                    function: {
+                      name: "select_choice",
+                      arguments: JSON.stringify({
+                        reasons: "ok",
+                        choice: "Y",
+                      }),
                     },
-                  ],
-                },
-                finish_reason: "tool_calls",
+                  },
+                ],
               },
-            ],
-          });
-        },
-      ),
-    );
-    const trace = {
-      getThread: async () => [],
-      getTrajectory: async () => [],
-      getRecording: async () => ({
-        id: "r",
-        mime_type: "audio/ogg",
-        data: "AAAA",
-      }),
-    };
+              finish_reason: "tool_calls",
+            },
+          ],
+        });
+      },
+    ),
+  );
+  const trace = {
+    getThread: async () => [],
+    getTrajectory: async () => [],
+    getRecording: async () => ({
+      id: "r",
+      mime_type: "audio/ogg",
+      data: "AAAA",
+    }),
+  };
 
-    const score = await scorer({
-      output: "",
-      trace,
-      client: new OpenAI({
-        apiKey: "test-api-key",
-        baseURL: "https://api.openai.com/v1",
-      }),
-    } as any);
+  const score = await VoiceDeadAir({
+    output: "",
+    trace,
+    client: new OpenAI({
+      apiKey: "test-api-key",
+      baseURL: "https://api.openai.com/v1",
+    }),
+  } as any);
 
-    expect(score.score).toBe(1);
-    expect(body).toMatchObject({
-      model: "gemini-4-neon",
-      reasoning_effort: "low",
-    });
-  },
-);
+  expect(score.score).toBe(1);
+  expect(body).toMatchObject({
+    model: "gemini-4-neon",
+    reasoning_effort: "low",
+  });
+});

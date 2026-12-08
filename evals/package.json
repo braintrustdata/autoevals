@@ -17,7 +17,7 @@
   },
   "devDependencies": {
     "@duckdb/node-api": "1.5.6-r.2",
-    "@types/node": "^20.10.5",
+    "@types/node": "^20.19.43",
     "tsx": "^4.23.15",
     "zod": "4.6.7"
   },

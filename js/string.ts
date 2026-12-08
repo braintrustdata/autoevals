@@ -1,7 +1,6 @@
 import { Scorer, ScorerArgs } from "./score";
 import levenshtein from "js-levenshtein";
 import { OpenAIAuth, buildOpenAIClient, getDefaultEmbeddingModel } from "./oai";
-import cossim from "compute-cosine-similarity";
 import { makePartial, ScorerWithPartial } from "./partial";
 
 /**
@@ -74,7 +73,7 @@ export const EmbeddingSimilarity: ScorerWithPartial<
     ),
   );
 
-  const score = cossim(
+  const score = cosineSimilarity(
     outputResult.data[0].embedding,
     expectedResult.data[0].embedding,
   );
@@ -85,6 +84,24 @@ export const EmbeddingSimilarity: ScorerWithPartial<
     error: score === null ? "EmbeddingSimilarity failed" : undefined,
   };
 }, "EmbeddingSimilarity");
+
+function cosineSimilarity(a: number[], b: number[]): number | null {
+  if (a.length !== b.length) {
+    throw new Error("Embeddings must have the same length");
+  }
+  if (a.length === 0) {
+    return null;
+  }
+  let dot = 0;
+  let normA = 0;
+  let normB = 0;
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i] * b[i];
+    normA += a[i] * a[i];
+    normB += b[i] * b[i];
+  }
+  return dot / Math.sqrt(normA * normB);
+}
 
 function scaleScore(score: number, expectedMin: number): number {
   return Math.min(Math.max((score - expectedMin) / (1 - expectedMin), 0), 1);

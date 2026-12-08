@@ -37,9 +37,11 @@ dev = [
 
   # Development and test tooling
   "braintrust",
-  "openai<3",
+  "nox",
+  "openai",
   "pytest",
   "pytest-asyncio",
+  "pytest-httpx2",
   "pytest-mock",
   "respx",
 ]
@@ -56,6 +58,10 @@ where = ["py"]
 
 [tool.setuptools.dynamic]
 version = { attr = "autoevals.version.VERSION" }
+
+# Older dependency versions the noxfile tests besides the ones in uv.lock.
+[tool.autoevals.matrix.openai]
+"2.54.0" = "openai==2.54.0"
 
 [tool.black]
 line-length = 119

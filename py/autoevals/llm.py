@@ -302,6 +302,7 @@ class ModelGradedSpec:
     use_cot: bool | None = None
     temperature: float | None = None
     max_tokens: int | None = None
+    reasoning_effort: str | None = None
 
 
 class LLMClassifier(OpenAILLMClassifier):
@@ -498,8 +499,10 @@ class LLMClassifier(OpenAILLMClassifier):
             spec_kwargs["temperature"] = spec.temperature
         if spec.max_tokens is not None:
             spec_kwargs["max_tokens"] = spec.max_tokens
+        if spec.reasoning_effort is not None:
+            spec_kwargs["reasoning_effort"] = spec.reasoning_effort
         # kwargs can override spec values
-        return cls(name, spec.prompt, spec.choice_scores, client=client, **spec_kwargs, **kwargs)
+        return cls(name, spec.prompt, spec.choice_scores, client=client, **{**spec_kwargs, **kwargs})
 
     @classmethod
     def from_spec_file(cls, name: str, path: str, client: Client | None = None, **kwargs):

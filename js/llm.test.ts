@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import {
   Battle,
   buildClassificationTools,
+  VoiceDeadAir,
   DEFAULT_MODEL,
   LLMClassifierFromTemplate,
   OpenAIClassifier,
@@ -665,5 +666,70 @@ Issue Description: {{page_content}}
 
     // Reset for other tests
     init({ client });
+  });
+});
+
+test("voice scorers ask gemini-4-neon at low reasoning effort", async () => {
+  let body: any;
+  server.use(
+    http.post(
+      "https://api.openai.com/v1/chat/completions",
+      async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({
+          id: "chatcmpl-test",
+          object: "chat.completion",
+          created: Date.now(),
+          model: body.model,
+          choices: [
+            {
+              index: 0,
+              message: {
+                role: "assistant",
+                content: null,
+                tool_calls: [
+                  {
+                    id: "call_test",
+                    type: "function",
+                    function: {
+                      name: "select_choice",
+                      arguments: JSON.stringify({
+                        reasons: "ok",
+                        choice: "Y",
+                      }),
+                    },
+                  },
+                ],
+              },
+              finish_reason: "tool_calls",
+            },
+          ],
+        });
+      },
+    ),
+  );
+  const trace = {
+    getThread: async () => [],
+    getTrajectory: async () => [],
+    getRecording: async () => ({
+      id: "r",
+      mime_type: "audio/ogg",
+      data: "AAAA",
+    }),
+  };
+
+  const score = await VoiceDeadAir({
+    output: "",
+    trace,
+    client: new OpenAI({
+      apiKey: "test-api-key",
+      baseURL: "https://api.openai.com/v1",
+    }),
+  } as any);
+
+  expect(score.score).toBe(1);
+  expect(body).toMatchObject({
+    model: "gemini-4-neon",
+    reasoning_effort: "low",
   });
 });

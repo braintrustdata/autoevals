@@ -281,8 +281,10 @@ export const ContextRelevancy: ScorerWithPartial<string, RagasArgs> =
     // Clamp score to [0, 1] - the LLM may return sentences longer than the
     // original context due to paraphrasing or hallucination (#80)
     const rawScore =
-      sentences.sentences.map((s) => s.sentence).join("").length /
-      context.length;
+      context.length > 0
+        ? sentences.sentences.map((s) => s.sentence).join("").length /
+          context.length
+        : 0;
     return {
       name: "ContextRelevancy",
       score: Math.min(Math.max(rawScore, 0), 1),

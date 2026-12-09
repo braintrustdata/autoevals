@@ -399,7 +399,9 @@ class ContextRelevancy(OpenAILLMScorer):
 
         # Clamp score to [0, 1] - the LLM may return sentences longer than the
         # original context due to paraphrasing or hallucination (#80)
-        raw_score = len("".join([s["sentence"] for s in sentences["sentences"]])) / len(context) if len(context) > 0 else 0
+        raw_score = (
+            len("".join([s["sentence"] for s in sentences["sentences"]])) / len(context) if len(context) > 0 else 0
+        )
         return Score(
             name=self._name(),
             score=min(max(raw_score, 0), 1),

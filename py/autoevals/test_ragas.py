@@ -267,15 +267,7 @@ def test_answer_correctness_uses_custom_embedding_model():
 def test_context_relevancy_empty_context_does_not_raise():
     scorer = ContextRelevancy()
     mock_response = {
-        "choices": [
-            {
-                "message": {
-                    "tool_calls": [
-                        {"function": {"arguments": json.dumps({"sentences": []})}}
-                    ]
-                }
-            }
-        ]
+        "choices": [{"message": {"tool_calls": [{"function": {"arguments": json.dumps({"sentences": []})}}]}}]
     }
     result = scorer._postprocess("", mock_response)
     assert result.score == 0

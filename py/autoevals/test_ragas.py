@@ -262,3 +262,39 @@ def test_answer_correctness_uses_custom_embedding_model():
     )
 
     assert captured_embedding_model == "text-embedding-3-large"
+
+
+def test_context_relevancy_empty_context_does_not_raise():
+    scorer = ContextRelevancy()
+    mock_response = {
+        "choices": [
+            {
+                "message": {
+                    "tool_calls": [
+                        {"function": {"arguments": json.dumps({"sentences": []})}}
+                    ]
+                }
+            }
+        ]
+    }
+    result = scorer._postprocess("", mock_response)
+    assert result.score == 0
+
+
+def test_faithfulness_empty_statements_does_not_raise(monkeypatch):
+    scorer = Faithfulness()
+    monkeypatch.setattr(ragas_module, "extract_statements", lambda **_kw: {"statements": []})
+    monkeypatch.setattr(ragas_module, "extract_faithfulness", lambda **_kw: {"faithfulness": []})
+    res_sync = scorer._run_eval_sync(output="I don't know.", input="Who won?", context="Some context.")
+    assert res_sync.score == 0
+
+    async def _a_statements(**_kw):
+        return {"statements": []}
+
+    async def _a_faithfulness(**_kw):
+        return {"faithfulness": []}
+
+    monkeypatch.setattr(ragas_module, "aextract_statements", _a_statements)
+    monkeypatch.setattr(ragas_module, "aextract_faithfulness", _a_faithfulness)
+    res_async = asyncio.run(scorer._run_eval_async(output="I don't know.", input="Who won?", context="Some context."))
+    assert res_async.score == 0

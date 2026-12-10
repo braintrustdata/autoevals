@@ -9,6 +9,7 @@ from openai import OpenAI
 import autoevals.ragas as ragas_module
 from autoevals import init
 from autoevals.ragas import *
+from autoevals.string import Levenshtein
 
 data = {
     "input": "Can starred docs from different workspaces be accessed in one place?",
@@ -262,3 +263,38 @@ def test_answer_correctness_uses_custom_embedding_model():
     )
 
     assert captured_embedding_model == "text-embedding-3-large"
+
+
+@pytest.mark.parametrize("is_async", [False, True])
+def test_answer_correctness_skips_zero_weight_factuality(monkeypatch, is_async):
+    def unexpected_judge(**kwargs):
+        pytest.fail("The disabled factuality judge was called")
+
+    async def unexpected_async_judge(**kwargs):
+        unexpected_judge(**kwargs)
+
+    monkeypatch.setattr(ragas_module, "load_function_call_request", unexpected_judge)
+    monkeypatch.setattr(ragas_module, "aload_function_call_request", unexpected_async_judge)
+    scorer = AnswerCorrectness(factuality_weight=0, answer_similarity_weight=2, answer_similarity=Levenshtein())
+    inputs = dict(input="Complete the word", output="cat", expected="cut")
+    result = asyncio.run(scorer.eval_async(**inputs)) if is_async else scorer.eval(**inputs)
+
+    assert result.score == pytest.approx(2 / 3)
+    assert result.metadata["factuality"] is None
+    assert result.metadata["answer_similarity_score"] == result.score
+
+
+@pytest.mark.parametrize("is_async", [False, True])
+def test_answer_correctness_rejects_null_from_enabled_judge(monkeypatch, is_async):
+    async def null_async_response(**kwargs):
+        return None
+
+    monkeypatch.setattr(ragas_module, "load_function_call_request", lambda **kwargs: None)
+    monkeypatch.setattr(ragas_module, "aload_function_call_request", null_async_response)
+    scorer = AnswerCorrectness(answer_similarity_weight=0)
+    inputs = dict(input="Complete the word", output="cat", expected="cut")
+    with pytest.raises(TypeError):
+        if is_async:
+            asyncio.run(scorer.eval_async(**inputs))
+        else:
+            scorer.eval(**inputs)

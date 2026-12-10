@@ -1405,7 +1405,7 @@ class AnswerCorrectness(OpenAILLMScorer):
         self.answer_similarity_weight = answer_similarity_weight
 
     def _postprocess(self, factuality, similarity):
-        factuality_score = compute_f1_score(factuality)
+        factuality_score = compute_f1_score(factuality) if self.factuality_weight else 0
         similarity_score = 0 if similarity is None else similarity.score
 
         score = (self.factuality_weight * factuality_score + self.answer_similarity_weight * (similarity_score)) / (
@@ -1436,31 +1436,29 @@ class AnswerCorrectness(OpenAILLMScorer):
     async def _run_eval_async(self, output, expected=None, input=None, **kwargs):
         check_required("AnswerCorrectness", input=input, expected=expected, output=output)
 
-        factuality_future, similarity_future = (
-            aload_function_call_request(
+        factuality = None
+        if self.factuality_weight:
+            factuality = await aload_function_call_request(
                 client=self.client,
                 **extract_correctness_request(
                     question=input, answer=output, ground_truth=expected, model=self.model, **self.extra_args
                 ),
-            ),
-            self._run_answer_similarity_async(output, expected),
-        )
-
-        return self._postprocess(await factuality_future, await similarity_future)
+            )
+        similarity = await self._run_answer_similarity_async(output, expected)
+        return self._postprocess(factuality, similarity)
 
     def _run_eval_sync(self, output, expected=None, input=None, **kwargs):
         check_required("AnswerCorrectness", input=input, expected=expected, output=output)
 
-        factuality, similarity = (
-            load_function_call_request(
+        factuality = None
+        if self.factuality_weight:
+            factuality = load_function_call_request(
                 client=self.client,
                 **extract_correctness_request(
                     question=input, answer=output, ground_truth=expected, model=self.model, **self.extra_args
                 ),
-            ),
-            self._run_answer_similarity_sync(output, expected),
-        )
-
+            )
+        similarity = self._run_answer_similarity_sync(output, expected)
         return self._postprocess(factuality, similarity)
 
 

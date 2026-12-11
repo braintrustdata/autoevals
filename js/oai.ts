@@ -21,8 +21,8 @@ export interface CachedLLMParams {
   reasoning_effort?: ReasoningEffort;
   /**
    * Force the request to use the Responses API, even when the model name does
-   * not start with "gpt-5". Useful for proxy/internal setups that serve a
-   * Responses-only model under a name that doesn't match {@link isGPT5Model}.
+   * not start with "gpt-5" or "gpt-6". Useful for proxy/internal setups that serve a
+   * Responses-only model under a name that doesn't match {@link usesResponsesApi}.
    */
   use_responses_api?: boolean;
   span_info?: {
@@ -203,7 +203,7 @@ export interface InitOptions {
    *
    * Can be either:
    * - A string (for backward compatibility): Sets the default completion model only.
-   *   Defaults to "gpt-5-mini" if not set.
+   *   Defaults to "gpt-6-luna" if not set.
    * - An object with `completion` and/or `embedding` properties: Allows setting
    *   default models for different evaluation types. Only the specified models
    *   are updated; others remain unchanged.
@@ -237,7 +237,7 @@ export interface InitOptions {
     | {
         /**
          * Default model for LLM-as-a-judge evaluations (completion).
-         * Defaults to "gpt-5-mini" if not set.
+         * Defaults to "gpt-6-luna" if not set.
          */
         completion?: string;
         /**
@@ -300,10 +300,10 @@ export const init = ({ client, defaultModel }: InitOptions = {}) => {
 };
 
 /**
- * Get the configured default completion model, or "gpt-5-mini" if not set.
+ * Get the configured default completion model, or "gpt-6-luna" if not set.
  */
 export const getDefaultModel = (): string => {
-  return globalThis.__defaultModel ?? "gpt-5-mini";
+  return globalThis.__defaultModel ?? "gpt-6-luna";
 };
 
 /**
@@ -313,17 +313,17 @@ export const getDefaultEmbeddingModel = (): string => {
   return globalThis.__defaultEmbeddingModel ?? "text-embedding-ada-002";
 };
 
-function isGPT5Model(model: string): boolean {
-  return model.startsWith("gpt-5");
+function usesResponsesApi(model: string): boolean {
+  return model.startsWith("gpt-5") || model.startsWith("gpt-6");
 }
 
 /**
- * Whether to route the request through the Responses API. GPT-5 models require
- * it, and callers can force it via `useResponsesApi` for proxy/internal setups
- * that serve a Responses-only model under a name that doesn't start with "gpt-5".
+ * Whether to route the request through the Responses API. GPT-5/6 models require
+ * it for function tools, and callers can force it via `useResponsesApi` for
+ * proxy/internal setups that serve a Responses-only model under another name.
  */
 function isForcedResponsesMode(params: CachedLLMParams): boolean {
-  return isGPT5Model(params.model) || params.use_responses_api === true;
+  return usesResponsesApi(params.model) || params.use_responses_api === true;
 }
 
 export async function cachedChatCompletion(

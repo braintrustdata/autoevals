@@ -135,6 +135,11 @@ def is_gpt5_model(model: str) -> bool:
     return model.startswith("gpt-5")
 
 
+def _uses_responses_api(model: str) -> bool:
+    """Check if a model requires the Responses API for function tools."""
+    return is_gpt5_model(model) or model.startswith("gpt-6")
+
+
 @dataclass
 class LLMClient:
     """A client wrapper for LLM operations that supports both OpenAI SDK v0 and v1.
@@ -335,7 +340,7 @@ class LLMClient:
                     model = kwargs.get("model", "")
                     # Strip use_responses_api so it is never forwarded to either API.
                     use_responses_api = kwargs.pop("use_responses_api", False)
-                    if is_gpt5_model(model) or use_responses_api:
+                    if _uses_responses_api(model) or use_responses_api:
                         responses_params = prepare_responses_params(kwargs)
                         response = await responses_create(**responses_params)
                         return convert_responses_to_chat_completion(response)
@@ -347,7 +352,7 @@ class LLMClient:
                     model = kwargs.get("model", "")
                     # Strip use_responses_api so it is never forwarded to either API.
                     use_responses_api = kwargs.pop("use_responses_api", False)
-                    if is_gpt5_model(model) or use_responses_api:
+                    if _uses_responses_api(model) or use_responses_api:
                         responses_params = prepare_responses_params(kwargs)
                         response = responses_create(**responses_params)
                         return convert_responses_to_chat_completion(response)
@@ -437,7 +442,7 @@ def init(
         default_model: The default model(s) to use for evaluations when not specified per-call.
             Can be either:
             - A string (for backward compatibility): Sets the default completion model only.
-              Defaults to "gpt-5-mini" if not set.
+              Defaults to "gpt-6-luna" if not set.
             - A dictionary with "completion" and/or "embedding" keys: Allows setting default
               models for different evaluation types. Only the specified models are updated;
               others remain unchanged.
@@ -494,8 +499,8 @@ def init(
 
 
 def get_default_model() -> str:
-    """Get the configured default completion model, or "gpt-5-mini" if not set."""
-    return _default_model_var.get(None) or "gpt-5-mini"
+    """Get the configured default completion model, or "gpt-6-luna" if not set."""
+    return _default_model_var.get(None) or "gpt-6-luna"
 
 
 def get_default_embedding_model() -> str:

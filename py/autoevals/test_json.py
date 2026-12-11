@@ -166,3 +166,15 @@ def test_semantic_json():
                 assert abs(score - expected) < 0.0001
             else:
                 assert round(score * 100) <= round(expected * 100)
+
+
+def test_json_diff_all_none_subscores():
+    class _NoneScorer:
+        def eval(self, *_args, **_kwargs):
+            class _R:
+                score = None
+
+            return _R()
+
+    evaluator = JSONDiff(string_scorer=_NoneScorer())
+    assert evaluator({"a": "foo"}, {"a": "bar"}).score == 0

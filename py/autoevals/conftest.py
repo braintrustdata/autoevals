@@ -28,7 +28,7 @@ def mock_responses_api():
                 "id": "resp-test",
                 "object": "response",
                 "created": 1234567890,
-                "model": "gpt-5-mini",
+                "model": "gpt-5.4-mini",
                 "output": [
                     {
                         "type": "function_call",

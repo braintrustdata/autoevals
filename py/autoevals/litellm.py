@@ -186,7 +186,7 @@ class LiteLLMClient:
 
     Pass to ``autoevals.init(client=LiteLLMClient())``. Routes every chat/embedding/
     moderation call through LiteLLM, which resolves the target provider from the
-    model-name prefix (e.g. ``anthropic/claude-3-5-sonnet``, ``bedrock/anthropic.claude-3-sonnet``).
+    model-name prefix (e.g. ``anthropic/claude-sonnet-4-6``, ``bedrock/anthropic.claude-sonnet-4-6``).
 
     Args:
         api_key: Optional provider API key. If unset, LiteLLM falls back to the

@@ -271,8 +271,8 @@ def test_get_default_model_returns_gpt_4o_by_default():
 
 def test_init_sets_default_model():
     """Test that init sets the default model correctly."""
-    init(None, default_model="claude-3-5-sonnet-20241022")
-    assert get_default_model() == "claude-3-5-sonnet-20241022"
+    init(None, default_model="claude-sonnet-4-6")
+    assert get_default_model() == "claude-sonnet-4-6"
 
     # Reset
     init(None)
@@ -280,8 +280,8 @@ def test_init_sets_default_model():
 
 def test_init_can_reset_default_model():
     """Test that init can reset the default model to gpt-5-mini."""
-    init(None, default_model="claude-3-5-sonnet-20241022")
-    assert get_default_model() == "claude-3-5-sonnet-20241022"
+    init(None, default_model="claude-sonnet-4-6")
+    assert get_default_model() == "claude-sonnet-4-6"
 
     init(None, default_model=None)
     assert get_default_model() == "gpt-5-mini"
@@ -290,14 +290,14 @@ def test_init_can_reset_default_model():
 def test_init_can_set_both_client_and_default_model():
     """Test that init can set both client and default model together."""
     client = openai.OpenAI(api_key="api-key", base_url="http://test")
-    init(client, default_model="gpt-4-turbo")
+    init(client, default_model="gpt-6.2-sol")
 
     prepared_client = prepare_openai()
 
     # Unwrap to check it's the same client
     assert unwrap_named_wrapper(prepared_client.openai) == client
 
-    assert get_default_model() == "gpt-4-turbo"
+    assert get_default_model() == "gpt-6.2-sol"
 
     # Reset
     init(None)

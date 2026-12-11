@@ -255,7 +255,7 @@ class ValidJSON(ScorerWithPartial):
 
     def valid_json(self, output, schema=None):
         try:
-            parsed = json.loads(output) if isinstance(output, str) else output
+            parsed = json.loads(output, parse_constant=_reject_constant) if isinstance(output, str) else output
 
             if schema is not None:
                 validate(parsed, schema)
@@ -268,6 +268,12 @@ class ValidJSON(ScorerWithPartial):
             pass
 
         return 0
+
+
+def _reject_constant(name):
+    # json.loads accepts NaN, Infinity and -Infinity, but they are not JSON (RFC 8259),
+    # and JSON.parse in the TypeScript scorer rejects them.
+    raise json.JSONDecodeError(f"{name} is not valid JSON", name, 0)
 
 
 __all__ = ["JSONDiff", "ValidJSON"]

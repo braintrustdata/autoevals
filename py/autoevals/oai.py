@@ -449,7 +449,7 @@ def init(
         String form (backward compatible)::
 
             from autoevals import init
-            init(default_model="gpt-4-turbo")
+            init(default_model="gpt-6.2-sol")
 
         Object form - set both models::
 

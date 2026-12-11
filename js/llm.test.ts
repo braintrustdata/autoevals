@@ -125,7 +125,7 @@ Nicolo also dropped this as a reference: http://spec.openapis.org/oas/v3.0.3#ope
       output,
       expected,
       messages,
-      model: "gpt-3.5-turbo",
+      model: "claude-sonnet-4-6",
       parseScoreFn: (grade: string) => grade.match(/Winner: (\d+)/)![1],
       choiceScores: { "1": 1, "2": 0 },
       classificationTools: buildClassificationTools(true, ["1", "2"]),
@@ -184,7 +184,7 @@ Issue Description: {{page_content}}
 2: {{expected}}`,
         choiceScores: { "1": 1, "2": 0 },
         useCoT,
-        model: "gpt-4o-mini",
+        model: "claude-sonnet-4-6",
       });
 
       let response = await classifier({
@@ -235,7 +235,7 @@ Issue Description: {{page_content}}
         output: "600",
         expected: "6",
         client,
-        model: "gpt-4o-mini",
+        model: "claude-sonnet-4-6",
       });
 
       expect(response.error).toBeUndefined();
@@ -246,14 +246,14 @@ Issue Description: {{page_content}}
         output: "6",
         expected: "600",
         client,
-        model: "gpt-4o-mini",
+        model: "claude-sonnet-4-6",
       });
 
       expect(response.error).toBeUndefined();
 
       response = await Battle({
         useCoT,
-        model: "gpt-4o-mini",
+        model: "claude-sonnet-4-6",
         instructions: "Add the following numbers: 1, 2, 3",
         output: "6",
         expected: "6",
@@ -275,7 +275,7 @@ Issue Description: {{page_content}}
           id: "resp-test",
           object: "response",
           created: 1234567890,
-          model: "gpt-5-mini",
+          model: "gpt-5.4-mini",
           output: [
             {
               type: "function_call",
@@ -319,7 +319,7 @@ Issue Description: {{page_content}}
           id: "resp-test",
           object: "response",
           created: 1234567890,
-          model: "gpt-5-mini",
+          model: "gpt-5.4-mini",
           output: [
             {
               type: "function_call",
@@ -370,7 +370,7 @@ Issue Description: {{page_content}}
           id: "resp-test",
           object: "response",
           created: 1234567890,
-          model: "gpt-5-mini",
+          model: "gpt-5.4-mini",
           output: [
             {
               type: "function_call",
@@ -579,7 +579,7 @@ Issue Description: {{page_content}}
     const result = await classifier({
       output: "test output",
       expected: "test expected",
-      model: "gpt-4o-mini",
+      model: "claude-sonnet-4-6",
     });
 
     expect(result.error).toBeUndefined();
@@ -638,8 +638,8 @@ Issue Description: {{page_content}}
     });
 
     // Test with configured default model
-    init({ client, defaultModel: "claude-3-5-sonnet-20241022" });
-    expect(getDefaultModel()).toBe("claude-3-5-sonnet-20241022");
+    init({ client, defaultModel: "claude-sonnet-4-6" });
+    expect(getDefaultModel()).toBe("claude-sonnet-4-6");
 
     const classifier = LLMClassifierFromTemplate({
       name: "test",
@@ -652,17 +652,17 @@ Issue Description: {{page_content}}
       expected: "test expected",
     });
 
-    expect(capturedModel).toBe("claude-3-5-sonnet-20241022");
+    expect(capturedModel).toBe("claude-sonnet-4-6");
 
     // Test that explicit model overrides default
     capturedModel = undefined;
     await classifier({
       output: "test output",
       expected: "test expected",
-      model: "gpt-4-turbo",
+      model: "gemini-4-neon",
     });
 
-    expect(capturedModel).toBe("gpt-4-turbo");
+    expect(capturedModel).toBe("gemini-4-neon");
 
     // Reset for other tests
     init({ client });

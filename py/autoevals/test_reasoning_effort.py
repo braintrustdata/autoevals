@@ -13,7 +13,7 @@ def test_reasoning_effort_in_constructor():
         name="test",
         prompt_template="Evaluate: {{output}}",
         choice_scores={"good": 1, "bad": 0},
-        model="o3-mini",
+        model="gpt-6-luna",
         reasoning_effort="high",
     )
 
@@ -30,7 +30,7 @@ def test_reasoning_effort_values():
             name="test",
             prompt_template="Evaluate: {{output}}",
             choice_scores={"good": 1, "bad": 0},
-            model="o3-mini",
+            model="gpt-6-luna",
             reasoning_effort=value,
         )
 
@@ -47,7 +47,7 @@ def test_reasoning_effort_not_set_by_default():
         name="test",
         prompt_template="Evaluate: {{output}}",
         choice_scores={"good": 1, "bad": 0},
-        model="o3-mini",
+        model="gpt-6-luna",
     )
 
     assert "reasoning_effort" not in classifier.extra_args
@@ -59,7 +59,7 @@ def test_reasoning_enabled_in_constructor():
         name="test",
         prompt_template="Evaluate: {{output}}",
         choice_scores={"good": 1, "bad": 0},
-        model="claude-3-5-sonnet-20241022",
+        model="claude-sonnet-4-6",
         reasoning_enabled=True,
     )
 
@@ -73,7 +73,7 @@ def test_reasoning_budget_in_constructor():
         name="test",
         prompt_template="Evaluate: {{output}}",
         choice_scores={"good": 1, "bad": 0},
-        model="claude-3-5-sonnet-20241022",
+        model="claude-sonnet-4-6",
         reasoning_budget=2048,
     )
 
@@ -87,7 +87,7 @@ def test_all_reasoning_parameters():
         name="test",
         prompt_template="Evaluate: {{output}}",
         choice_scores={"good": 1, "bad": 0},
-        model="o3-mini",
+        model="gpt-6-luna",
         reasoning_effort="high",
         reasoning_enabled=True,
         reasoning_budget=4096,
@@ -105,7 +105,7 @@ def test_reasoning_enabled_not_set_by_default():
         name="test",
         prompt_template="Evaluate: {{output}}",
         choice_scores={"good": 1, "bad": 0},
-        model="claude-3-5-sonnet-20241022",
+        model="claude-sonnet-4-6",
     )
 
     assert "reasoning_enabled" not in classifier.extra_args
@@ -117,7 +117,7 @@ def test_reasoning_budget_not_set_by_default():
         name="test",
         prompt_template="Evaluate: {{output}}",
         choice_scores={"good": 1, "bad": 0},
-        model="claude-3-5-sonnet-20241022",
+        model="claude-sonnet-4-6",
     )
 
     assert "reasoning_budget" not in classifier.extra_args

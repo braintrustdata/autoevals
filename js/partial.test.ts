@@ -21,7 +21,7 @@ beforeAll(() => {
         id: "resp-test",
         object: "response",
         created: Math.floor(Date.now() / 1000),
-        model: "gpt-5-mini",
+        model: "gpt-5.4-mini",
         output: [
           {
             type: "function_call",

@@ -213,7 +213,7 @@ export interface InitOptions {
    *
    * @example
    * // String form (backward compatible)
-   * init({ defaultModel: "gpt-4-turbo" })
+   * init({ defaultModel: "gpt-6.2-sol" })
    *
    * @example
    * // Object form: set both models
@@ -276,7 +276,7 @@ export interface InitOptions {
  *
  * @example
  * // String form (backward compatible)
- * init({ defaultModel: "gpt-4-turbo" });
+ * init({ defaultModel: "gpt-6.2-sol" });
  */
 export const init = ({ client, defaultModel }: InitOptions = {}) => {
   globalThis.__client = client;

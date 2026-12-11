@@ -39,14 +39,14 @@ def test_litellm_chat_completions_forwards_to_litellm(mocker):
     client = LiteLLMClient(api_key="sk-test", base_url="https://proxy.example/v1")
 
     resp = client.chat.completions.create(
-        model="anthropic/claude-3-5-sonnet-20241022",
+        model="anthropic/claude-sonnet-4-6",
         messages=[{"role": "user", "content": "ping"}],
     )
 
     assert resp.choices[0].message.content == "pong"
     stub.assert_called_once()
     kwargs = stub.call_args.kwargs
-    assert kwargs["model"] == "anthropic/claude-3-5-sonnet-20241022"
+    assert kwargs["model"] == "anthropic/claude-sonnet-4-6"
     assert kwargs["api_key"] == "sk-test"
     assert kwargs["api_base"] == "https://proxy.example/v1"
 
@@ -55,7 +55,7 @@ def test_litellm_client_without_api_key_does_not_forward_key(mocker):
     stub = mocker.patch("litellm.completion", return_value=_fake_completion_response())
     client = LiteLLMClient()  # LiteLLM will pick up env vars per provider
 
-    client.chat.completions.create(model="openai/gpt-4o-mini", messages=[])
+    client.chat.completions.create(model="openai/gpt-6-luna", messages=[])
     kwargs = stub.call_args.kwargs
     assert "api_key" not in kwargs
     assert "api_base" not in kwargs
@@ -90,7 +90,7 @@ def test_litellm_responses_create_translates_input_to_messages(mocker):
     client = LiteLLMClient(api_key="sk-test")
 
     resp = client.responses.create(
-        model="gpt-5-mini",
+        model="gpt-5.4-mini",
         input=[{"role": "user", "content": "ping"}],
         temperature=0.1,
     )
@@ -117,7 +117,7 @@ def test_litellm_responses_create_translates_responses_api_tool_schema(mocker):
         "parameters": {"type": "object", "properties": {"choice": {"type": "string"}}},
     }
     client.responses.create(
-        model="gpt-5-mini",
+        model="gpt-5.4-mini",
         input=[{"role": "user", "content": "pick"}],
         tools=[responses_tool],
     )
@@ -141,7 +141,7 @@ async def test_async_litellm_chat_completions_forwards(mocker):
     client = AsyncLiteLLMClient(api_key="sk-test")
 
     resp = await client.chat.completions.create(
-        model="openai/gpt-4o-mini",
+        model="openai/gpt-6-luna",
         messages=[{"role": "user", "content": "ping"}],
     )
 
@@ -160,5 +160,5 @@ def test_init_accepts_litellm_client(mocker):
     wrapper = prepare_openai()
     assert isinstance(wrapper, LLMClient)
     # Calling through the wrapper should dispatch to litellm.completion
-    result = wrapper.complete(model="openai/gpt-4o-mini", messages=[{"role": "user", "content": "ping"}])
+    result = wrapper.complete(model="openai/gpt-6-luna", messages=[{"role": "user", "content": "ping"}])
     assert result.choices[0].message.content == "init-ok"

@@ -113,41 +113,28 @@ describe("ContextRelevancy score clamping", () => {
     // Mock response where extracted sentences are LONGER than the context
     // This would produce a raw score > 1.0 without clamping
     server.use(
-      http.post("https://api.openai.com/v1/chat/completions", () => {
+      http.post("https://api.openai.com/v1/responses", () => {
         return HttpResponse.json({
-          id: "chatcmpl-test",
-          object: "chat.completion",
+          id: "resp-test",
+          object: "response",
           created: Date.now(),
-          model: "gpt-5-mini",
-          choices: [
+          model: "gpt-6-luna",
+          output: [
             {
-              index: 0,
-              message: {
-                role: "assistant",
-                content: null,
-                tool_calls: [
+              type: "function_call",
+              call_id: "call_test",
+              name: "extract_sentences",
+              arguments: JSON.stringify({
+                sentences: [
                   {
-                    id: "call_test",
-                    type: "function",
-                    function: {
-                      name: "extract_sentences",
-                      arguments: JSON.stringify({
-                        sentences: [
-                          {
-                            sentence:
-                              "Hello world, this is a much longer sentence than the original context that was provided",
-                            reasons: ["This is a test reason"],
-                          },
-                        ],
-                      }),
-                    },
+                    sentence:
+                      "Hello world, this is a much longer sentence than the original context that was provided",
+                    reasons: ["This is a test reason"],
                   },
                 ],
-              },
-              finish_reason: "tool_calls",
+              }),
             },
           ],
-          usage: { prompt_tokens: 10, completion_tokens: 20, total_tokens: 30 },
         });
       }),
     );
@@ -178,37 +165,24 @@ describe("ContextRelevancy score clamping", () => {
 
     // Mock response where extracted sentences are shorter than the context
     server.use(
-      http.post("https://api.openai.com/v1/chat/completions", () => {
+      http.post("https://api.openai.com/v1/responses", () => {
         return HttpResponse.json({
-          id: "chatcmpl-test",
-          object: "chat.completion",
+          id: "resp-test",
+          object: "response",
           created: Date.now(),
-          model: "gpt-5-mini",
-          choices: [
+          model: "gpt-6-luna",
+          output: [
             {
-              index: 0,
-              message: {
-                role: "assistant",
-                content: null,
-                tool_calls: [
-                  {
-                    id: "call_test",
-                    type: "function",
-                    function: {
-                      name: "extract_sentences",
-                      arguments: JSON.stringify({
-                        sentences: [
-                          { sentence: "Hello world", reasons: ["Test reason"] },
-                        ],
-                      }),
-                    },
-                  },
+              type: "function_call",
+              call_id: "call_test",
+              name: "extract_sentences",
+              arguments: JSON.stringify({
+                sentences: [
+                  { sentence: "Hello world", reasons: ["Test reason"] },
                 ],
-              },
-              finish_reason: "tool_calls",
+              }),
             },
           ],
-          usage: { prompt_tokens: 10, completion_tokens: 20, total_tokens: 30 },
         });
       }),
     );
@@ -258,33 +232,22 @@ describe("AnswerCorrectness custom embedding model", () => {
     let capturedEmbeddingModel: string | undefined;
 
     server.use(
-      http.post("https://api.openai.com/v1/chat/completions", async () => {
+      http.post("https://api.openai.com/v1/responses", async () => {
         return HttpResponse.json({
-          id: "test-id",
-          object: "chat.completion",
+          id: "resp-test",
+          object: "response",
           created: Date.now(),
-          model: "gpt-5-mini",
-          choices: [
+          model: "gpt-6-luna",
+          output: [
             {
-              index: 0,
-              message: {
-                role: "assistant",
-                tool_calls: [
-                  {
-                    id: "call_test",
-                    type: "function",
-                    function: {
-                      name: "classify_statements",
-                      arguments: JSON.stringify({
-                        TP: ["Paris is the capital"],
-                        FP: [],
-                        FN: [],
-                      }),
-                    },
-                  },
-                ],
-              },
-              finish_reason: "tool_calls",
+              type: "function_call",
+              call_id: "call_test",
+              name: "classify_statements",
+              arguments: JSON.stringify({
+                TP: ["Paris is the capital"],
+                FP: [],
+                FN: [],
+              }),
             },
           ],
         });

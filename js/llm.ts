@@ -83,7 +83,7 @@ export type LLMArgs = {
   reasoningBudget?: number;
   /**
    * Force the request to use the Responses API, even when the model name does
-   * not start with "gpt-5". Useful for proxy/internal setups that serve a
+   * not start with "gpt-5" or "gpt-6". Useful for proxy/internal setups that serve a
    * Responses-only model under a non-matching name.
    */
   useResponsesApi?: boolean;

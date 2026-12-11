@@ -111,8 +111,8 @@ def _responses_params_to_chat_kwargs(kwargs: dict[str, Any]) -> dict[str, Any]:
     """Translate autoevals' Responses-API kwargs back into Chat-Completions kwargs
     that ``litellm.completion`` understands.
 
-    autoevals' ``oai.py`` routes GPT-5 models through ``client.responses.create``
-    (see ``is_gpt5_model``, ``prepare_responses_params``). Those params use
+    autoevals' ``oai.py`` routes GPT-5/6 models through ``client.responses.create``
+    (see ``_uses_responses_api``, ``prepare_responses_params``). Those params use
     ``input=`` instead of ``messages=`` and a Responses-API tool schema.
     ``litellm.completion`` only speaks Chat-Completions, so we translate back.
     The resulting ChatCompletion response is then detected by autoevals'
@@ -145,10 +145,10 @@ def _responses_params_to_chat_kwargs(kwargs: dict[str, Any]) -> dict[str, Any]:
 
 
 class _LiteLLMResponses:
-    """Adapter for autoevals' Responses-API code path (triggered by GPT-5 models).
+    """Adapter for autoevals' Responses-API code path (triggered by GPT-5/6 models).
 
     Without this, ``init(client=LiteLLMClient())`` with autoevals' default model
-    (``gpt-5-mini``) would call ``litellm.completion(input=..., model=...)`` and
+    (``gpt-6-luna``) would call ``litellm.completion(input=..., model=...)`` and
     crash because LiteLLM requires ``messages=``.
     """
 

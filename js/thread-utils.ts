@@ -143,10 +143,12 @@ function formatToolResult(
     lines.push(`    ${truncateMiddle(args, 500)}`);
   }
 
+  const lowerContent = resultContent.toLowerCase();
+  // An "error" field that is null, false or "" reports that the call succeeded.
   const isError =
-    resultContent.toLowerCase().includes("error:") ||
-    resultContent.toLowerCase().includes('"error"') ||
-    resultContent.toLowerCase().startsWith("error");
+    lowerContent.includes("error:") ||
+    /"error"(?!\s*:\s*(?:null|false|""))/.test(lowerContent) ||
+    lowerContent.startsWith("error");
 
   if (isError) {
     lines.push(`  Error:`);

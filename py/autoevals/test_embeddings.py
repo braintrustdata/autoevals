@@ -1,6 +1,10 @@
 import asyncio
+from contextlib import AsyncExitStack
 
 import pytest
+import respx
+from httpx import Response
+from openai import AsyncOpenAI, OpenAI
 
 import autoevals.string as string_module
 from autoevals import EmbeddingSimilarity
@@ -66,6 +70,42 @@ async def test_embedding_cache_isolated_by_configuration(monkeypatch, run_async)
         ("model-a", 'query: {"topic": "cache"}', "https://two.example", client_a),
         ("model-a", 'query: {"topic": "cache"}', "https://one.example", client_b),
     ]
+
+
+@pytest.mark.parametrize("run_async", [False, True])
+@pytest.mark.asyncio
+@respx.mock
+async def test_embedding_similarity_rejects_different_dimensions(run_async):
+    base_url = "https://embeddings.example/v1"
+    model = "test-embedding-model"
+    route = respx.post(f"{base_url}/embeddings").mock(
+        side_effect=[
+            Response(
+                200,
+                json={
+                    "object": "list",
+                    "model": model,
+                    "data": [{"object": "embedding", "index": 0, "embedding": embedding}],
+                    "usage": {"prompt_tokens": 1, "total_tokens": 1},
+                },
+            )
+            for embedding in ([1.0, 0.0], [1.0, 0.0, 0.0])
+        ]
+    )
+    async with AsyncExitStack() as stack:
+        if run_async:
+            client = await stack.enter_async_context(AsyncOpenAI(base_url=base_url, api_key="offline-test-key"))
+        else:
+            client = stack.enter_context(OpenAI(base_url=base_url, api_key="offline-test-key"))
+        scorer = EmbeddingSimilarity(model=model, client=client)
+
+        with pytest.raises(ValueError, match="Embeddings must have the same length"):
+            if run_async:
+                await scorer.eval_async("output", "reference")
+            else:
+                scorer.eval("output", "reference")
+
+    assert route.call_count == 2
 
 
 def test_embeddings():

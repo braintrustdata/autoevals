@@ -208,6 +208,9 @@ class EmbeddingSimilarity(ScorerWithPartial):
 
     @staticmethod
     def cosine_similarity(list1, list2):
+        if len(list1) != len(list2):
+            raise ValueError("Embeddings must have the same length")
+
         # Calculate dot product
         dot_product = sum(a * b for a, b in zip(list1, list2))
 

@@ -135,6 +135,11 @@ def is_gpt5_model(model: str) -> bool:
     return model.startswith("gpt-5")
 
 
+def _uses_responses_api(model: str) -> bool:
+    """Check if a model requires the Responses API for function tools."""
+    return is_gpt5_model(model) or model.startswith("gpt-6")
+
+
 @dataclass
 class LLMClient:
     """A client wrapper for LLM operations that supports both OpenAI SDK v0 and v1.
@@ -335,7 +340,7 @@ class LLMClient:
                     model = kwargs.get("model", "")
                     # Strip use_responses_api so it is never forwarded to either API.
                     use_responses_api = kwargs.pop("use_responses_api", False)
-                    if is_gpt5_model(model) or use_responses_api:
+                    if _uses_responses_api(model) or use_responses_api:
                         responses_params = prepare_responses_params(kwargs)
                         response = await responses_create(**responses_params)
                         return convert_responses_to_chat_completion(response)
@@ -347,7 +352,7 @@ class LLMClient:
                     model = kwargs.get("model", "")
                     # Strip use_responses_api so it is never forwarded to either API.
                     use_responses_api = kwargs.pop("use_responses_api", False)
-                    if is_gpt5_model(model) or use_responses_api:
+                    if _uses_responses_api(model) or use_responses_api:
                         responses_params = prepare_responses_params(kwargs)
                         response = responses_create(**responses_params)
                         return convert_responses_to_chat_completion(response)
@@ -437,19 +442,19 @@ def init(
         default_model: The default model(s) to use for evaluations when not specified per-call.
             Can be either:
             - A string (for backward compatibility): Sets the default completion model only.
-              Defaults to "gpt-5-mini" if not set.
+              Defaults to "gpt-6-luna" if not set.
             - A dictionary with "completion" and/or "embedding" keys: Allows setting default
               models for different evaluation types. Only the specified models are updated;
               others remain unchanged.
 
             When using non-OpenAI providers via the Braintrust Gateway, set this to the
-            appropriate model string (e.g., "claude-3-5-sonnet-20241022").
+            appropriate model string (e.g., "claude-sonnet-4-6").
 
     Example:
         String form (backward compatible)::
 
             from autoevals import init
-            init(default_model="gpt-4-turbo")
+            init(default_model="gpt-6.2-sol")
 
         Object form - set both models::
 
@@ -462,7 +467,7 @@ def init(
                     base_url=os.getenv("BRAINTRUST_AI_GATEWAY_URL") or "https://gateway.braintrust.dev",
                 ),
                 default_model={
-                    "completion": "claude-3-5-sonnet-20241022",
+                    "completion": "claude-sonnet-4-6",
                     "embedding": "text-embedding-3-large",
                 },
             )
@@ -494,8 +499,8 @@ def init(
 
 
 def get_default_model() -> str:
-    """Get the configured default completion model, or "gpt-5-mini" if not set."""
-    return _default_model_var.get(None) or "gpt-5-mini"
+    """Get the configured default completion model, or "gpt-6-luna" if not set."""
+    return _default_model_var.get(None) or "gpt-6-luna"
 
 
 def get_default_embedding_model() -> str:
@@ -549,15 +554,13 @@ def prepare_openai(
         openai_module = get_openai_module()
     except Exception as e:
         print(
-            textwrap.dedent(
-                f"""\
+            textwrap.dedent(f"""\
             Unable to import openai: {e}
 
             Please install it, e.g. with
 
             pip install 'openai'
-            """
-            ),
+            """),
             file=sys.stderr,
         )
         raise

@@ -101,7 +101,7 @@ import { Factuality } from "autoevals";
 
 ## Using other AI providers
 
-When you use Autoevals, it will look for an `OPENAI_BASE_URL` environment variable to use as the base for requests to an OpenAI-compatible API. If `OPENAI_BASE_URL` is not set, it will look for a `BRAINTRUST_AI_GATEWAY_URL` environment variable and then default to the [Braintrust Gateway](https://www.braintrust.dev/docs/deploy/gateway).
+When you use Autoevals, it will look for an `OPENAI_BASE_URL` environment variable to use as the base for requests to an OpenAI-compatible API. If `OPENAI_BASE_URL` is not set, it will look for a `BRAINTRUST_AI_GATEWAY_URL` environment variable and then default to the [Braintrust Gateway](https://docs.braintrust.dev/deploy/gateway).
 
 When you use the Braintrust Gateway, you'll also get:
 
@@ -121,8 +121,8 @@ Set the `BRAINTRUST_API_KEY` environment variable to authenticate Gateway reques
 # NOTE: ensure BRAINTRUST_API_KEY is set in your environment
 from autoevals.llm import *
 
-# Create an LLM-based evaluator using the Claude 3.5 Sonnet model from Anthropic
-evaluator = Factuality(model="claude-3-5-sonnet-latest")
+# Create an LLM-based evaluator using the Claude Sonnet 4.6 model from Anthropic
+evaluator = Factuality(model="claude-sonnet-4-6")
 
 # Evaluate an example LLM completion
 input = "Which country has the highest population?"
@@ -147,9 +147,9 @@ import { Factuality } from "autoevals";
   const output = "People's Republic of China";
   const expected = "China";
 
-  // Run an LLM-based evaluator using the Claude 3.5 Sonnet model from Anthropic
+  // Run an LLM-based evaluator using the Claude Sonnet 4.6 model from Anthropic
   const result = await Factuality({
-    model: "claude-3-5-sonnet-latest",
+    model: "claude-sonnet-4-6",
     output,
     expected,
     input,
@@ -266,7 +266,7 @@ import { Factuality } from "autoevals";
 
 ## Using Braintrust with Autoevals (optional)
 
-Once you grade an output using Autoevals, you can optionally use [Braintrust](https://www.braintrust.dev/docs/libs/python) to log and compare your evaluation results. This integration is completely optional and not required for using Autoevals.
+Once you grade an output using Autoevals, you can optionally use [Braintrust](https://docs.braintrust.dev/sdks/python/versions/latest) to log and compare your evaluation results. This integration is completely optional and not required for using Autoevals.
 
 <div className="tabs">
 
@@ -536,7 +536,7 @@ There is nothing particularly novel about the evaluation methods in this library
 
 ## Documentation
 
-The full docs are available [for your reference](https://www.braintrust.dev/docs/reference/autoevals).
+The full docs are available [for your reference](https://docs.braintrust.dev/sdks/typescript/related/autoevals/overview).
 
 ## Contributing
 

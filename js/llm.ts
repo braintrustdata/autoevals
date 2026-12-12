@@ -18,6 +18,11 @@ import {
   computeThreadTemplateVars,
   type ThreadTemplateVars,
 } from "./thread-utils";
+import {
+  computeTrajectoryTemplateVars,
+  templateUsesTrajectoryVariables,
+} from "./trajectory-utils";
+import { type Recording, templateUsesRecording } from "./recording-utils";
 
 /**
  * Minimal interface for a Trace object that can provide thread data.
@@ -25,6 +30,8 @@ import {
  */
 export interface TraceForScorer {
   getThread(options?: { preprocessor?: string }): Promise<unknown[]>;
+  getTrajectory?(): Promise<unknown[]>;
+  getRecording?(): Promise<Recording | null>;
 }
 
 // Thread-related template variable names that require preprocessor invocation
@@ -76,7 +83,7 @@ export type LLMArgs = {
   reasoningBudget?: number;
   /**
    * Force the request to use the Responses API, even when the model name does
-   * not start with "gpt-5". Useful for proxy/internal setups that serve a
+   * not start with "gpt-5" or "gpt-6". Useful for proxy/internal setups that serve a
    * Responses-only model under a non-matching name.
    */
   useResponsesApi?: boolean;
@@ -86,7 +93,7 @@ export type LLMArgs = {
  * The default model to use for LLM-based evaluations.
  * @deprecated Use `init({ defaultModel: "..." })` to configure the default model instead.
  */
-export const DEFAULT_MODEL = "gpt-5-mini";
+export const DEFAULT_MODEL = "gpt-6-luna";
 
 const PLAIN_RESPONSE_SCHEMA = {
   properties: {
@@ -342,6 +349,25 @@ export function LLMClassifierFromTemplate<RenderArgs>({
         threadVars[name] = computed[name as keyof ThreadTemplateVars];
       }
     }
+    if (
+      runtimeArgs.trace?.getTrajectory &&
+      templateUsesTrajectoryVariables(promptTemplate)
+    ) {
+      Object.assign(
+        threadVars,
+        computeTrajectoryTemplateVars(await runtimeArgs.trace.getTrajectory()),
+      );
+    }
+    if (templateUsesRecording(promptTemplate)) {
+      if (!runtimeArgs.trace?.getRecording) {
+        throw new Error("{{recording}} requires trace.getRecording()");
+      }
+      const recording = await runtimeArgs.trace.getRecording();
+      if (!recording) {
+        return { name, score: null, metadata: { recording_empty: true } };
+      }
+      threadVars.recording = recording;
+    }
 
     const prompt =
       promptTemplate + "\n" + (useCoT ? COT_SUFFIX : NO_COT_SUFFIX);
@@ -398,6 +424,7 @@ export function LLMClassifierFromSpec<RenderArgs>(
     useCoT: spec.use_cot,
     temperature: spec.temperature,
     maxTokens: spec.max_tokens,
+    reasoningEffort: spec.reasoning_effort,
   });
 }
 
@@ -492,3 +519,43 @@ export const Translation = buildLLMClassifier<{
   language: string;
   input: string;
 }>("Translation", "translation");
+
+/**
+ * Test whether a voice agent completed the task the call was for.
+ */
+export const VoiceTaskCompletion = buildLLMClassifier<{}>(
+  "VoiceTaskCompletion",
+  "voice_task_completion",
+);
+
+/**
+ * Test whether speech-to-text kept the meaning of what the user said.
+ */
+export const VoiceTranscriptionAccuracy = buildLLMClassifier<{}>(
+  "VoiceTranscriptionAccuracy",
+  "voice_transcription_accuracy",
+);
+
+/**
+ * Test whether a voice agent avoided dead air: silence that left the user unsure it was still there.
+ */
+export const VoiceDeadAir = buildLLMClassifier<{}>(
+  "VoiceDeadAir",
+  "voice_dead_air",
+);
+
+/**
+ * Test whether a voice agent let the user finish speaking and stopped when the user broke in.
+ */
+export const VoiceInterruptions = buildLLMClassifier<{}>(
+  "VoiceInterruptions",
+  "voice_interruptions",
+);
+
+/**
+ * Test whether a voice agent spoke naturally and responded to the caller with an appropriate tone.
+ */
+export const VoiceDelivery = buildLLMClassifier<{}>(
+  "VoiceDelivery",
+  "voice_delivery",
+);

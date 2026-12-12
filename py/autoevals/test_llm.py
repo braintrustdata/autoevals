@@ -9,7 +9,14 @@ from openai import OpenAI
 from pydantic import BaseModel
 
 from autoevals import init
-from autoevals.llm import Battle, Factuality, LLMClassifier, OpenAILLMClassifier, build_classification_tools
+from autoevals.llm import (
+    DEFAULT_MODEL,
+    Battle,
+    Factuality,
+    LLMClassifier,
+    OpenAILLMClassifier,
+    build_classification_tools,
+)
 from autoevals.oai import OpenAIV1Module, get_default_model
 from autoevals.thread_utils import compute_thread_template_vars, template_uses_thread_variables
 
@@ -17,6 +24,10 @@ from autoevals.thread_utils import compute_thread_template_vars, template_uses_t
 class TestModel(BaseModel):
     foo: str
     num: int
+
+
+def test_default_scorer_model():
+    assert DEFAULT_MODEL == "gpt-6-luna"
 
 
 def test_render_messages():
@@ -30,7 +41,7 @@ def test_render_messages():
             {"role": "user", "content": "Model triple braces: {{{model}}}"},
             {"role": "user", "content": ""},  # test empty content
         ],
-        model="gpt-4",
+        model="gpt-6.2-sol",
         choice_scores={"A": 1},
         classification_tools=[],
     )
@@ -70,7 +81,7 @@ def test_render_messages_with_thread_variables():
                 "content": "Messages:{{#thread}}\n- {{role}}: {{content}}{{/thread}}",
             },
         ],
-        model="gpt-4",
+        model="gpt-6.2-sol",
         choice_scores={"A": 1},
         classification_tools=[],
     )
@@ -122,6 +133,9 @@ class _FakeTrace:
     async def get_thread(self, options=None):
         del options
         return self._thread
+
+    async def get_trajectory(self):
+        return [{"turns": [{"request": self._thread}]}]
 
 
 def test_llm_classifier_request_args_keep_thread_filtered_and_thread_with_system_unfiltered():
@@ -177,6 +191,17 @@ async def test_llm_classifier_request_args_async_keep_thread_filtered_and_thread
     assert system_marker in full_thread
 
 
+def test_llm_classifier_request_args_explicit_arg_overrides_trace_var():
+    trace = _FakeTrace([{"role": "user", "content": "Hello"}])
+    classifier = LLMClassifier("test", "{{trajectory}}", {"Yes": 1, "No": 0}, use_cot=False)
+
+    request_args = classifier._request_args(output="", expected="", trace=trace, trajectory="My custom transcript")
+
+    content = request_args["messages"][0]["content"]
+    assert content.startswith("My custom transcript\n")
+    assert "Hello" not in content
+
+
 def test_openai():
     e = OpenAILLMClassifier(
         "title",
@@ -201,7 +226,7 @@ Please discuss each title briefly (one line for pros, one for cons), and then an
 the select_choice function with "1" or "2".""",
             },
         ],
-        model="gpt-3.5-turbo",
+        model="gpt-5.4-mini",
         choice_scores={"1": 1, "2": 0},
         classification_tools=build_classification_tools(useCoT=True, choice_strings=["1", "2"]),
         max_tokens=500,
@@ -278,7 +303,7 @@ def test_factuality():
             "id": "resp-test",
             "object": "response",
             "created": 1734029028,
-            "model": "gpt-5-mini",
+            "model": "gpt-5.4-mini",
             "output": [
                 {
                     "type": "function_call",
@@ -307,7 +332,7 @@ def test_factuality_client():
             "id": "resp-test",
             "object": "response",
             "created": 1734029028,
-            "model": "gpt-5-mini",
+            "model": "gpt-5.4-mini",
             "output": [
                 {
                     "type": "function_call",
@@ -345,7 +370,7 @@ def test_init_client():
             "id": "resp-test",
             "object": "response",
             "created": 1734029028,
-            "model": "gpt-5-mini",
+            "model": "gpt-5.4-mini",
             "output": [
                 {
                     "type": "function_call",
@@ -415,7 +440,7 @@ def test_llm_classifier_omits_optional_parameters_when_not_specified():
                 "id": "resp-test",
                 "object": "response",
                 "created": 1234567890,
-                "model": "gpt-5-mini",
+                "model": "gpt-5.4-mini",
                 "output": [
                     {
                         "type": "function_call",
@@ -460,7 +485,7 @@ def test_llm_classifier_includes_parameters_when_specified():
                 "id": "resp-test",
                 "object": "response",
                 "created": 1234567890,
-                "model": "gpt-5-mini",
+                "model": "gpt-5.4-mini",
                 "output": [
                     {
                         "type": "function_call",
@@ -544,8 +569,8 @@ def test_llm_classifier_uses_configured_default_model():
     client = OpenAI(api_key="test-api-key", base_url="https://api.openai.com/v1")
 
     # Test with configured default model
-    init(client, default_model="claude-3-5-sonnet-20241022")
-    assert get_default_model() == "claude-3-5-sonnet-20241022"
+    init(client, default_model="claude-sonnet-4-6")
+    assert get_default_model() == "claude-sonnet-4-6"
 
     classifier = LLMClassifier(
         name="test",
@@ -555,7 +580,7 @@ def test_llm_classifier_uses_configured_default_model():
 
     classifier.eval(output="test output", expected="test expected")
 
-    assert captured_model == "claude-3-5-sonnet-20241022"
+    assert captured_model == "claude-sonnet-4-6"
 
     # Test that explicit model overrides default
     captured_model = None
@@ -563,12 +588,12 @@ def test_llm_classifier_uses_configured_default_model():
         name="test",
         prompt_template="Test prompt: {{output}}",
         choice_scores={"1": 1, "2": 0},
-        model="gpt-4-turbo",
+        model="gemini-4-neon",
     )
 
     classifier_with_model.eval(output="test output", expected="test expected")
 
-    assert captured_model == "gpt-4-turbo"
+    assert captured_model == "gemini-4-neon"
 
     # Reset for other tests
     init(None)
@@ -633,7 +658,7 @@ def test_use_responses_api_on_builtin_scorer():
                 "id": "resp-test",
                 "object": "response",
                 "created": 1234567890,
-                "model": "gpt-4.1",
+                "model": "gemini-4-neon",
                 "output": [
                     {
                         "type": "function_call",
@@ -651,7 +676,7 @@ def test_use_responses_api_on_builtin_scorer():
 
     init(OpenAI(api_key="test-api-key", base_url="https://api.openai.com/v1"))
 
-    result = Factuality(model="gpt-4.1", use_responses_api=True).eval(
+    result = Factuality(model="gemini-4-neon", use_responses_api=True).eval(
         output="6", expected="6", input="Add the numbers 1, 2, 3"
     )
 
@@ -691,7 +716,7 @@ def test_llm_classifier_injects_thread_vars_from_trace():
                 "id": "resp-test",
                 "object": "response",
                 "created": 1234567890,
-                "model": "gpt-5-mini",
+                "model": "gpt-5.4-mini",
                 "output": [
                     {
                         "type": "function_call",
@@ -743,7 +768,7 @@ def test_llm_classifier_does_not_fetch_thread_when_template_does_not_use_it():
                 "id": "resp-test",
                 "object": "response",
                 "created": 1234567890,
-                "model": "gpt-5-mini",
+                "model": "gpt-5.4-mini",
                 "output": [
                     {
                         "type": "function_call",

@@ -100,18 +100,24 @@
  * @module ragas
  */
 import mustache from "mustache";
+import { escapeValue } from "./render-messages";
 
 import { Scorer, ScorerArgs } from "./score";
 import { LLMArgs } from "./llm";
-import { getDefaultModel, getDefaultEmbeddingModel } from "./oai";
-import { buildOpenAIClient, extractOpenAIArgs } from "./oai";
+import {
+  buildOpenAIClient,
+  cachedChatCompletion,
+  CachedLLMParams,
+  extractOpenAIArgs,
+  getDefaultEmbeddingModel,
+  getDefaultModel,
+} from "./oai";
 import OpenAI from "openai";
 import { zodFunction } from "openai/helpers/zod";
 import { ListContains } from "./list";
 import { EmbeddingSimilarity } from "./string";
 import { z } from "zod/v3";
 import { makePartial, ScorerWithPartial } from "./partial";
-import { escapeValue } from "./render-messages";
 
 type RagasArgs = {
   input?: string;
@@ -178,16 +184,12 @@ export const ContextEntityRecall: ScorerWithPartial<
     "ContextEntityRecall",
   );
 
-  const makeArgs = (
-    text: string,
-  ): OpenAI.Chat.Completions.ChatCompletionCreateParamsNonStreaming => ({
+  const makeArgs = (text: string): CachedLLMParams => ({
     ...chatArgs,
     messages: [
       {
         role: "user",
-        content: mustache.render(ENTITY_PROMPT, { text }, undefined, {
-          escape: escapeValue,
-        }),
+        content: mustache.render(ENTITY_PROMPT, { text }, undefined, { escape: escapeValue }),
       },
     ],
     tools: [
@@ -201,8 +203,8 @@ export const ContextEntityRecall: ScorerWithPartial<
   });
 
   const responses = await Promise.all([
-    client.chat.completions.create(makeArgs(expected)),
-    client.chat.completions.create(makeArgs(context)),
+    cachedChatCompletion(makeArgs(expected), { client }),
+    cachedChatCompletion(makeArgs(context), { client }),
   ]);
 
   const [expectedEntities, contextEntities] = responses.map(mustParseArgs);
@@ -256,34 +258,32 @@ export const ContextRelevancy: ScorerWithPartial<string, RagasArgs> =
       "ContextRelevancy",
     );
 
-    const response = await client.chat.completions.create({
-      ...chatArgs,
-      messages: [
-        {
-          role: "user",
-          content: mustache.render(
-            SENTENCE_PROMPT,
-            {
+    const response = await cachedChatCompletion(
+      {
+        ...chatArgs,
+        messages: [
+          {
+            role: "user",
+            content: mustache.render(SENTENCE_PROMPT, {
               question: input,
               context,
-            },
-            undefined,
-            { escape: escapeValue },
-          ),
+            }, undefined, { escape: escapeValue }),
+          },
+        ],
+        tools: [
+          zodFunction({
+            name: "extract_sentences",
+            description: "Extract relevant sentences from a given context",
+            parameters: relevantSentencesSchema,
+          }),
+        ],
+        tool_choice: {
+          type: "function",
+          function: { name: "extract_sentences" },
         },
-      ],
-      tools: [
-        zodFunction({
-          name: "extract_sentences",
-          description: "Extract relevant sentences from a given context",
-          parameters: relevantSentencesSchema,
-        }),
-      ],
-      tool_choice: {
-        type: "function",
-        function: { name: "extract_sentences" },
       },
-    });
+      { client },
+    );
 
     const sentences = relevantSentencesSchema.parse(mustParseArgs(response));
     // Clamp score to [0, 1] - the LLM may return sentences longer than the
@@ -360,34 +360,32 @@ export const ContextRecall: ScorerWithPartial<string, RagasArgs> = makePartial(
       "ContextRecall",
     );
 
-    const response = await client.chat.completions.create({
-      ...chatArgs,
-      messages: [
-        {
-          role: "user",
-          content: mustache.render(
-            CONTEXT_RECALL_PROMPT,
-            {
+    const response = await cachedChatCompletion(
+      {
+        ...chatArgs,
+        messages: [
+          {
+            role: "user",
+            content: mustache.render(CONTEXT_RECALL_PROMPT, {
               question: input,
               answer: expected,
               context,
-            },
-            undefined,
-            { escape: escapeValue },
-          ),
+            }, undefined, { escape: escapeValue }),
+          },
+        ],
+        tools: [
+          zodFunction({
+            name: "extract_statements",
+            parameters: contextRecallSchema,
+          }),
+        ],
+        tool_choice: {
+          type: "function",
+          function: { name: "extract_statements" },
         },
-      ],
-      tools: [
-        zodFunction({
-          name: "extract_statements",
-          parameters: contextRecallSchema,
-        }),
-      ],
-      tool_choice: {
-        type: "function",
-        function: { name: "extract_statements" },
       },
-    });
+      { client },
+    );
 
     const statements = contextRecallSchema.parse(mustParseArgs(response));
 
@@ -464,32 +462,31 @@ export const ContextPrecision: ScorerWithPartial<string, RagasArgs> =
       "ContextPrecision",
     );
 
-    const response = await client.chat.completions.create({
-      ...chatArgs,
-      messages: [
-        {
-          role: "user",
-          content: mustache.render(
-            CONTEXT_PRECISION_PROMPT,
-            {
+    const response = await cachedChatCompletion(
+      {
+        ...chatArgs,
+        messages: [
+          {
+            role: "user",
+            content: mustache.render(CONTEXT_PRECISION_PROMPT, {
               question: input,
               answer: expected,
               context,
-            },
-            undefined,
-            { escape: escapeValue },
-          ),
-        },
-      ],
-      tools: [
-        zodFunction({
-          name: "verify",
-          description: "Verify if context was useful in arriving at the answer",
-          parameters: contextPrecisionSchema,
-        }),
-      ],
-      tool_choice: { type: "function", function: { name: "verify" } },
-    });
+            }, undefined, { escape: escapeValue }),
+          },
+        ],
+        tools: [
+          zodFunction({
+            name: "verify",
+            description:
+              "Verify if context was useful in arriving at the answer",
+            parameters: contextPrecisionSchema,
+          }),
+        ],
+        tool_choice: { type: "function", function: { name: "verify" } },
+      },
+      { client },
+    );
 
     const precision = contextPrecisionSchema.parse(mustParseArgs(response));
 
@@ -593,65 +590,64 @@ export const Faithfulness: ScorerWithPartial<string, RagasArgs> = makePartial(
       "Faithfulness",
     );
 
-    const extractedStatementsResponse = await client.chat.completions.create({
-      ...chatArgs,
-      messages: [
-        {
-          role: "user",
-          content: mustache.render(
-            LONG_FORM_ANSWER_PROMPT,
-            {
+    const extractedStatementsResponse = await cachedChatCompletion(
+      {
+        ...chatArgs,
+        messages: [
+          {
+            role: "user",
+            content: mustache.render(LONG_FORM_ANSWER_PROMPT, {
               question: input,
               answer: output,
-            },
-            undefined,
-            { escape: escapeValue },
-          ),
+            }, undefined, { escape: escapeValue }),
+          },
+        ],
+        tools: [
+          zodFunction({
+            name: "extract_statements",
+            description: "Extract statements from an answer given a question",
+            parameters: extractedStatementsSchema,
+          }),
+        ],
+        tool_choice: {
+          type: "function",
+          function: { name: "extract_statements" },
         },
-      ],
-      tools: [
-        zodFunction({
-          name: "extract_statements",
-          description: "Extract statements from an answer given a question",
-          parameters: extractedStatementsSchema,
-        }),
-      ],
-      tool_choice: {
-        type: "function",
-        function: { name: "extract_statements" },
       },
-    });
+      { client },
+    );
 
     const statements = extractedStatementsSchema.parse(
       mustParseArgs(extractedStatementsResponse),
     ).statements;
 
-    const faithfulnessResponse = await client.chat.completions.create({
-      ...chatArgs,
-      messages: [
-        {
-          role: "user",
-          content: mustache.render(
-            NLI_STATEMENTS_PROMPT,
-            {
+    const faithfulnessResponse = await cachedChatCompletion(
+      {
+        ...chatArgs,
+        messages: [
+          {
+            role: "user",
+            content: mustache.render(NLI_STATEMENTS_PROMPT, {
               context,
               statements,
-            },
-            undefined,
-            { escape: escapeValue },
-          ),
+            }, undefined, { escape: escapeValue }),
+          },
+        ],
+        tools: [
+          zodFunction({
+            name: "judge_statements",
+            description:
+              "Judge whether the statements are faithful to the context",
+            parameters: statementFaithfulnessSchema,
+          }),
+        ],
+        tool_choice: {
+          type: "function",
+          function: { name: "judge_statements" },
         },
-      ],
-      tools: [
-        zodFunction({
-          name: "judge_statements",
-          description:
-            "Judge whether the statements are faithful to the context",
-          parameters: statementFaithfulnessSchema,
-        }),
-      ],
-      tool_choice: { type: "function", function: { name: "judge_statements" } },
-    });
+      },
+      { client },
+    );
 
     const faithfulness = statementFaithfulnessSchema.parse(
       mustParseArgs(faithfulnessResponse),
@@ -738,35 +734,33 @@ export const AnswerRelevancy: ScorerWithPartial<
 
   const responses = await Promise.all(
     Array.from({ length: strictness }, () =>
-      client.chat.completions.create({
-        ...chatArgs,
-        messages: [
-          {
-            role: "user",
-            content: mustache.render(
-              QUESTION_GEN_PROMPT,
-              {
+      cachedChatCompletion(
+        {
+          ...chatArgs,
+          messages: [
+            {
+              role: "user",
+              content: mustache.render(QUESTION_GEN_PROMPT, {
                 answer: output,
                 context,
-              },
-              undefined,
-              { escape: escapeValue },
-            ),
+              }, undefined, { escape: escapeValue }),
+            },
+          ],
+          tools: [
+            zodFunction({
+              name: "generate_question",
+              description:
+                "Generate a question for the given answer and identify if the answer is noncommittal",
+              parameters: questionGenSchema,
+            }),
+          ],
+          tool_choice: {
+            type: "function",
+            function: { name: "generate_question" },
           },
-        ],
-        tools: [
-          zodFunction({
-            name: "generate_question",
-            description:
-              "Generate a question for the given answer and identify if the answer is noncommittal",
-            parameters: questionGenSchema,
-          }),
-        ],
-        tool_choice: {
-          type: "function",
-          function: { name: "generate_question" },
         },
-      }),
+        { client },
+      ),
     ),
   );
 
@@ -918,35 +912,33 @@ export const AnswerCorrectness: ScorerWithPartial<
   }
 
   const [factualityResponse, answerSimilarityResult] = await Promise.all([
-    client.chat.completions.create({
-      ...chatArgs,
-      messages: [
-        {
-          role: "user",
-          content: mustache.render(
-            CORRECTNESS_PROMPT,
-            {
+    cachedChatCompletion(
+      {
+        ...chatArgs,
+        messages: [
+          {
+            role: "user",
+            content: mustache.render(CORRECTNESS_PROMPT, {
               question: input,
               answer: output,
               ground_truth: expected,
-            },
-            undefined,
-            { escape: escapeValue },
-          ),
+            }, undefined, { escape: escapeValue }),
+          },
+        ],
+        tools: [
+          zodFunction({
+            name: "classify_statements",
+            description: "Classify statements as TP, FP, or FN",
+            parameters: answerCorrectnessClassificationSchema,
+          }),
+        ],
+        tool_choice: {
+          type: "function",
+          function: { name: "classify_statements" },
         },
-      ],
-      tools: [
-        zodFunction({
-          name: "classify_statements",
-          description: "Classify statements as TP, FP, or FN",
-          parameters: answerCorrectnessClassificationSchema,
-        }),
-      ],
-      tool_choice: {
-        type: "function",
-        function: { name: "classify_statements" },
       },
-    }),
+      { client },
+    ),
     answerSimilarityWeight === 0
       ? null
       : answerSimilarity({
@@ -986,17 +978,11 @@ function parseArgs(args: ScorerArgs<string, RagasArgs>): {
   input?: string;
   expected?: string;
   context?: string;
-  chatArgs: Omit<
-    OpenAI.Chat.Completions.ChatCompletionCreateParamsNonStreaming,
-    "messages"
-  >;
+  chatArgs: Omit<CachedLLMParams, "messages">;
   client: OpenAI;
 } {
   const { input, output, expected, context, ...clientArgs } = args;
-  const chatArgs: Omit<
-    OpenAI.Chat.Completions.ChatCompletionCreateParamsNonStreaming,
-    "messages"
-  > = {
+  const chatArgs: Omit<CachedLLMParams, "messages"> = {
     model: args.model ?? getDefaultModel(),
   };
   if (args.temperature !== undefined) {

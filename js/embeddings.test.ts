@@ -1,3 +1,4 @@
+import { OpenAI } from "openai";
 import { EmbeddingSimilarity } from "./string";
 
 const SYNONYMS = [
@@ -22,6 +23,33 @@ const UNRELATED = [
 ];
 
 import { test, expect } from "vitest";
+
+test("EmbeddingSimilarity scores the cosine similarity of the embeddings", async () => {
+  const embeddings: Record<string, number[]> = { a: [1, 0], b: [1, 1] };
+  const client = new OpenAI({
+    apiKey: "test-api-key",
+    fetch: async (_url, init) => {
+      const { input } = JSON.parse(String(init?.body));
+      const embedding = Buffer.from(
+        new Float32Array(embeddings[input]).buffer,
+      ).toString("base64");
+      return Response.json({
+        object: "list",
+        data: [{ object: "embedding", embedding, index: 0 }],
+        model: "text-embedding-3-small",
+        usage: { prompt_tokens: 1, total_tokens: 1 },
+      });
+    },
+  });
+
+  const result = await EmbeddingSimilarity({
+    output: "a",
+    expected: "b",
+    expectedMin: 0,
+    client,
+  });
+  expect(result.score).toBeCloseTo(Math.SQRT1_2);
+});
 
 test("Embeddings Test", async () => {
   const prefix = "resource type: ";

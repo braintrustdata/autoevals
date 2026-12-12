@@ -117,7 +117,7 @@ describe("OAI", () => {
     });
 
     const response = await client.chat.completions.create({
-      model: "gpt-4",
+      model: "gpt-6.2-sol",
       messages: [{ role: "user", content: "Hello" }],
     });
 
@@ -140,7 +140,7 @@ describe("OAI", () => {
 
     const client = buildOpenAIClient({});
     const response = await client.chat.completions.create({
-      model: "gpt-4",
+      model: "gpt-6.2-sol",
       messages: [{ role: "user", content: "Hello" }],
     });
 
@@ -163,7 +163,7 @@ describe("OAI", () => {
 
     const client = buildOpenAIClient({});
     const response = await client.chat.completions.create({
-      model: "gpt-4",
+      model: "gpt-6.2-sol",
       messages: [{ role: "user", content: "Hello" }],
     });
 
@@ -188,13 +188,13 @@ describe("OAI", () => {
       const client = buildOpenAIClient({});
 
       await client.chat.completions.create({
-        model: "gpt-4",
+        model: "gpt-6.2-sol",
         messages: [{ role: "user", content: "Hello" }],
       });
 
       expect(createSpy).toHaveBeenCalledTimes(1);
       expect(createSpy).toHaveBeenCalledWith({
-        model: "gpt-4",
+        model: "gpt-6.2-sol",
         messages: [{ role: "user", content: "Hello" }],
       });
     });
@@ -223,13 +223,13 @@ describe("OAI", () => {
       expect(builtClient).toBe(client);
 
       await builtClient.chat.completions.create({
-        model: "gpt-4",
+        model: "gpt-6.2-sol",
         messages: [{ role: "user", content: "Hello" }],
       });
 
       expect(createSpy).toHaveBeenCalledTimes(1);
       expect(createSpy).toHaveBeenCalledWith({
-        model: "gpt-4",
+        model: "gpt-6.2-sol",
         messages: [{ role: "user", content: "Hello" }],
       });
     });
@@ -247,13 +247,13 @@ describe("OAI", () => {
       const builtClient = buildOpenAIClient({ client });
 
       await builtClient.chat.completions.create({
-        model: "gpt-4",
+        model: "gpt-6.2-sol",
         messages: [{ role: "user", content: "Hello" }],
       });
 
       expect(createSpy).toHaveBeenCalledTimes(1);
       expect(createSpy).toHaveBeenCalledWith({
-        model: "gpt-4",
+        model: "gpt-6.2-sol",
         messages: [{ role: "user", content: "Hello" }],
       });
     });
@@ -290,7 +290,7 @@ describe("OAI", () => {
       const builtClient = buildOpenAIClient({ client });
 
       await builtClient.chat.completions.create({
-        model: "gpt-4",
+        model: "gpt-6.2-sol",
         messages: [{ role: "user", content: "Hello" }],
       });
 
@@ -332,30 +332,30 @@ describe("OAI", () => {
     expect(Object.is(builtClient, otherClient)).toBe(true);
   });
 
-  test("getDefaultModel returns gpt-5-mini by default", () => {
-    expect(getDefaultModel()).toBe("gpt-5-mini");
+  test("getDefaultModel returns gpt-6-luna by default", () => {
+    expect(getDefaultModel()).toBe("gpt-6-luna");
   });
 
   test("init sets default model", () => {
-    init({ defaultModel: "claude-3-5-sonnet-20241022" });
-    expect(getDefaultModel()).toBe("claude-3-5-sonnet-20241022");
+    init({ defaultModel: "claude-sonnet-4-6" });
+    expect(getDefaultModel()).toBe("claude-sonnet-4-6");
   });
 
   test("init can reset default model", () => {
-    init({ defaultModel: "claude-3-5-sonnet-20241022" });
-    expect(getDefaultModel()).toBe("claude-3-5-sonnet-20241022");
+    init({ defaultModel: "claude-sonnet-4-6" });
+    expect(getDefaultModel()).toBe("claude-sonnet-4-6");
 
     init({ defaultModel: undefined });
-    expect(getDefaultModel()).toBe("gpt-5-mini");
+    expect(getDefaultModel()).toBe("gpt-6-luna");
   });
 
   test("init can set both client and default model", () => {
     const client = new OpenAI({ apiKey: "test-api-key" });
-    init({ client, defaultModel: "gpt-4-turbo" });
+    init({ client, defaultModel: "gpt-6.2-sol" });
 
     const builtClient = buildOpenAIClient({});
     expect(Object.is(builtClient, client)).toBe(true);
-    expect(getDefaultModel()).toBe("gpt-4-turbo");
+    expect(getDefaultModel()).toBe("gpt-6.2-sol");
   });
 });
 

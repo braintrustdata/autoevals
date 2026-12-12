@@ -1,4 +1,4 @@
 declare module "*.yaml" {
-  const content: string;
+  const content: unknown;
   export default content;
 }

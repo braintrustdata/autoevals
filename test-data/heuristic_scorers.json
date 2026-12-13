@@ -1,0 +1,290 @@
+{
+  "Levenshtein: both strings empty": {
+    "scorer": "Levenshtein",
+    "output": "",
+    "expected": "",
+    "score": 1
+  },
+  "Levenshtein: empty expected": {
+    "scorer": "Levenshtein",
+    "output": "abc",
+    "expected": "",
+    "score": 0
+  },
+  "Levenshtein: kitten and sitting": {
+    "scorer": "Levenshtein",
+    "output": "kitten",
+    "expected": "sitting",
+    "score": 0.571429
+  },
+  "Levenshtein: one missing letter": {
+    "scorer": "Levenshtein",
+    "output": "hello wrld",
+    "expected": "hello world",
+    "score": 0.909091
+  },
+  "Levenshtein: accented letter": {
+    "scorer": "Levenshtein",
+    "output": "héllo",
+    "expected": "hello",
+    "score": 0.8
+  },
+  "NumericDiff: both zero": {
+    "scorer": "NumericDiff",
+    "output": 0,
+    "expected": 0,
+    "score": 1
+  },
+  "NumericDiff: near miss": {
+    "scorer": "NumericDiff",
+    "output": 105,
+    "expected": 100,
+    "score": 0.97561
+  },
+  "NumericDiff: negative numbers": {
+    "scorer": "NumericDiff",
+    "output": -5,
+    "expected": -4,
+    "score": 0.888889
+  },
+  "NumericDiff: opposite signs": {
+    "scorer": "NumericDiff",
+    "output": -1,
+    "expected": 1,
+    "score": 0
+  },
+  "NumericDiff: zero and nonzero": {
+    "scorer": "NumericDiff",
+    "output": 0,
+    "expected": 3,
+    "score": 0
+  },
+  "NumericDiff: decimals": {
+    "scorer": "NumericDiff",
+    "output": 0.1,
+    "expected": 0.2,
+    "score": 0.666667
+  },
+  "ExactMatch: equal strings": {
+    "scorer": "ExactMatch",
+    "output": "hello",
+    "expected": "hello",
+    "score": 1
+  },
+  "ExactMatch: case differs": {
+    "scorer": "ExactMatch",
+    "output": "hello",
+    "expected": "Hello",
+    "score": 0
+  },
+  "ExactMatch: equal numbers": {
+    "scorer": "ExactMatch",
+    "output": 42,
+    "expected": 42,
+    "score": 1
+  },
+  "ExactMatch: array and JSON string": {
+    "scorer": "ExactMatch",
+    "output": [
+      1,
+      2,
+      3
+    ],
+    "expected": "[1,2,3]",
+    "score": 1
+  },
+  "ExactMatch: object and JSON string": {
+    "scorer": "ExactMatch",
+    "output": {
+      "a": 1
+    },
+    "expected": "{\"a\": 1}",
+    "score": 1
+  },
+  "JSONDiff: equal objects": {
+    "scorer": "JSONDiff",
+    "output": {
+      "a": 1
+    },
+    "expected": {
+      "a": 1
+    },
+    "score": 1
+  },
+  "JSONDiff: different number": {
+    "scorer": "JSONDiff",
+    "output": {
+      "a": 1
+    },
+    "expected": {
+      "a": 2
+    },
+    "score": 0.666667
+  },
+  "JSONDiff: JSON strings with reordered keys": {
+    "scorer": "JSONDiff",
+    "output": "{\"x\": 1, \"y\": 2}",
+    "expected": "{\"y\": 2, \"x\": 1}",
+    "score": 1
+  },
+  "JSONDiff: arrays of different lengths": {
+    "scorer": "JSONDiff",
+    "output": [
+      1,
+      2,
+      3
+    ],
+    "expected": [
+      1,
+      2
+    ],
+    "score": 0.666667
+  },
+  "JSONDiff: empty array and empty object": {
+    "scorer": "JSONDiff",
+    "output": [],
+    "expected": {},
+    "score": 0
+  },
+  "JSONDiff: nested object": {
+    "scorer": "JSONDiff",
+    "output": {
+      "name": "John Smith",
+      "age": 30,
+      "skills": [
+        "python",
+        "javascript"
+      ]
+    },
+    "expected": {
+      "name": "John A. Smith",
+      "age": 31,
+      "skills": [
+        "python",
+        "typescript"
+      ]
+    },
+    "score": 0.850946
+  },
+  "JSONDiff: nested array of objects": {
+    "scorer": "JSONDiff",
+    "output": {
+      "a": [
+        1,
+        {
+          "b": "x"
+        }
+      ]
+    },
+    "expected": {
+      "a": [
+        1,
+        {
+          "b": "y"
+        }
+      ]
+    },
+    "score": 0.5
+  },
+  "JSONDiff: object and array under one key": {
+    "scorer": "JSONDiff",
+    "output": {
+      "a": {
+        "b": 1
+      }
+    },
+    "expected": {
+      "a": [
+        1
+      ]
+    },
+    "score": 0.142857
+  },
+  "ValidJSON: object string": {
+    "scorer": "ValidJSON",
+    "output": "{\"a\": 1}",
+    "score": 1
+  },
+  "ValidJSON: array string": {
+    "scorer": "ValidJSON",
+    "output": "[1, 2]",
+    "score": 1
+  },
+  "ValidJSON: number string": {
+    "scorer": "ValidJSON",
+    "output": "100",
+    "score": 0
+  },
+  "ValidJSON: unquoted key": {
+    "scorer": "ValidJSON",
+    "output": "{a: 1}",
+    "score": 0
+  },
+  "ValidJSON: string literal": {
+    "scorer": "ValidJSON",
+    "output": "\"str\"",
+    "score": 0
+  },
+  "ListContains: both empty": {
+    "scorer": "ListContains",
+    "output": [],
+    "expected": [],
+    "score": 1
+  },
+  "ListContains: empty expected": {
+    "scorer": "ListContains",
+    "output": [
+      "a"
+    ],
+    "expected": [],
+    "score": 0
+  },
+  "ListContains: extra output item": {
+    "scorer": "ListContains",
+    "output": [
+      "abc",
+      "xyz"
+    ],
+    "expected": [
+      "xyz"
+    ],
+    "score": 0.5
+  },
+  "ListContains: missing output item": {
+    "scorer": "ListContains",
+    "output": [
+      "abc"
+    ],
+    "expected": [
+      "abc",
+      "def"
+    ],
+    "score": 0.5
+  },
+  "ListContains: reordered items": {
+    "scorer": "ListContains",
+    "output": [
+      "apple",
+      "banana",
+      "cherry"
+    ],
+    "expected": [
+      "cherry",
+      "apple",
+      "banana"
+    ],
+    "score": 1
+  },
+  "ListContains: near matches": {
+    "scorer": "ListContains",
+    "output": [
+      "appel",
+      "banan"
+    ],
+    "expected": [
+      "apple",
+      "banana"
+    ],
+    "score": 0.716667
+  }
+}

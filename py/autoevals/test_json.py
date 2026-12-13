@@ -36,6 +36,9 @@ def test_json():
         ({"a": 1}, ["a", 1], 0.5714285714285714),
         ({"a": 1}, {"b": {"a": 1}}, 0),
         ({"a": 1}, {"a": None}, 0),
+        # Strings holding NaN are not JSON, so they are compared as text.
+        ('{"a": NaN}', '{"a": NaN}', 1),
+        ('{"a": NaN}', '{"a": 1}', 0.42857),
         (
             {"mapping": {"a": "foo", "b": "bar"}},
             {"mapping": {"a": "Foo", "b": "Bar"}, "Extra": 5},
@@ -117,6 +120,11 @@ def test_valid_json():
             0,
             None,
         ),
+        # NaN and Infinity are not JSON (RFC 8259), although Python's json.loads accepts them.
+        ('{"a": NaN}', 0, None),
+        ("[Infinity]", 0, None),
+        ('{"a": -Infinity}', 0, None),
+        ('{"a": NaN}', 0, {"type": "object"}),
     ]
 
     evaluator = ValidJSON()

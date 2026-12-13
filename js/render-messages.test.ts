@@ -196,6 +196,36 @@ describe("renderMessages with thread variables", () => {
     expect(rendered[0].content).toContain("Simple response");
   });
 
+  it.each([
+    ['{"rows":[1],"error":null}', "Result"],
+    ['{"error":false,"rows":[1]}', "Result"],
+    ['{"rows":[1],"error":""}', "Result"],
+    ['{"error":"not found"}', "Error"],
+    ['{"error":{"code":404}}', "Error"],
+    ['{"error":null,"errors":[{"error":"not found"}]}', "Error"],
+  ])("{{thread}} labels the tool output %s as %s", (output, label) => {
+    const thread = [
+      {
+        role: "tool",
+        content: [
+          {
+            type: "tool_result",
+            tool_call_id: "call_1",
+            tool_name: "query",
+            output,
+          },
+        ],
+      },
+    ];
+    const rendered = renderMessages([{ role: "user", content: "{{thread}}" }], {
+      thread,
+    });
+
+    expect(rendered[0].content).toBe(
+      `Tool (query):\n  ${label}:\n    ${output}`,
+    );
+  });
+
   it("computeThreadTemplateVars can expose thread_with_system separately", () => {
     const fullThread = [
       { role: "system", content: "You are a helpful assistant." },

@@ -1,4 +1,5 @@
 import asyncio
+import gc
 
 import pytest
 
@@ -104,3 +105,21 @@ def test_embedding_values():
             else:
                 result = evaluator(word1, word2)
             print(f"[{word1}]", f"[{word2}]", f"run_async={run_async}", result)
+
+
+@pytest.mark.asyncio
+async def test_async_embedding_failure_does_not_leave_unawaited_coroutine(monkeypatch, recwarn):
+    calls = []
+
+    async def failed_request(**kwargs):
+        calls.append(kwargs["input"])
+        raise RuntimeError("embedding service failed")
+
+    monkeypatch.setattr(string_module, "arun_cached_request", failed_request)
+
+    with pytest.raises(RuntimeError, match="embedding service failed"):
+        await EmbeddingSimilarity().eval_async("output", "reference")
+
+    gc.collect()
+    assert calls == ["output"]
+    assert not [warning for warning in recwarn if "was never awaited" in str(warning.message)]

@@ -206,6 +206,202 @@ describe("ContextRelevancy score clamping", () => {
     expect(result.score).toBeLessThanOrEqual(1);
     expect(result.score).toBeGreaterThanOrEqual(0);
   });
+
+  test("returns 0 for empty context with no extracted sentences", async () => {
+    server.use(
+      http.post("https://api.openai.com/v1/chat/completions", () => {
+        return HttpResponse.json({
+          id: "chatcmpl-test",
+          object: "chat.completion",
+          created: Date.now(),
+          model: "gpt-5-mini",
+          choices: [
+            {
+              index: 0,
+              message: {
+                role: "assistant",
+                content: null,
+                tool_calls: [
+                  {
+                    id: "call_test",
+                    type: "function",
+                    function: {
+                      name: "extract_sentences",
+                      arguments: JSON.stringify({ sentences: [] }),
+                    },
+                  },
+                ],
+              },
+              finish_reason: "tool_calls",
+            },
+          ],
+          usage: { prompt_tokens: 10, completion_tokens: 20, total_tokens: 30 },
+        });
+      }),
+    );
+
+    init({
+      client: new OpenAI({
+        apiKey: "test-api-key",
+        baseURL: "https://api.openai.com/v1",
+      }),
+    });
+
+    const emptyStringResult = await ContextRelevancy({
+      input: "What is hello?",
+      output: "Hello world",
+      context: "",
+    });
+    expect(emptyStringResult.score).toBe(0);
+
+    const emptyArrayResult = await ContextRelevancy({
+      input: "What is hello?",
+      output: "Hello world",
+      context: [],
+    });
+    expect(emptyArrayResult.score).toBe(0);
+  });
+
+  test("returns 0 for empty context even if LLM returns sentences", async () => {
+    server.use(
+      http.post("https://api.openai.com/v1/chat/completions", () => {
+        return HttpResponse.json({
+          id: "chatcmpl-test",
+          object: "chat.completion",
+          created: Date.now(),
+          model: "gpt-5-mini",
+          choices: [
+            {
+              index: 0,
+              message: {
+                role: "assistant",
+                content: null,
+                tool_calls: [
+                  {
+                    id: "call_test",
+                    type: "function",
+                    function: {
+                      name: "extract_sentences",
+                      arguments: JSON.stringify({
+                        sentences: [
+                          {
+                            sentence: "Hallucinated sentence",
+                            reasons: ["Test reason"],
+                          },
+                        ],
+                      }),
+                    },
+                  },
+                ],
+              },
+              finish_reason: "tool_calls",
+            },
+          ],
+          usage: { prompt_tokens: 10, completion_tokens: 20, total_tokens: 30 },
+        });
+      }),
+    );
+
+    init({
+      client: new OpenAI({
+        apiKey: "test-api-key",
+        baseURL: "https://api.openai.com/v1",
+      }),
+    });
+
+    const result = await ContextRelevancy({
+      input: "What is hello?",
+      output: "Hello world",
+      context: "",
+    });
+    expect(result.score).toBe(0);
+  });
+});
+
+describe("Faithfulness empty statements", () => {
+  const server = setupServer();
+
+  beforeAll(() => {
+    server.listen({
+      onUnhandledRequest: (req) => {
+        throw new Error(`Unhandled request ${req.method}, ${req.url}`);
+      },
+    });
+  });
+
+  afterEach(() => {
+    server.resetHandlers();
+    init();
+  });
+
+  afterAll(() => {
+    server.close();
+  });
+
+  test("returns 0 when no statements are extracted", async () => {
+    server.use(
+      http.post(
+        "https://api.openai.com/v1/chat/completions",
+        async ({ request }) => {
+          const body = (await request.json()) as {
+            tool_choice?: { function?: { name?: string } };
+          };
+          const toolName = body.tool_choice?.function?.name;
+          const toolArgs =
+            toolName === "extract_statements"
+              ? { statements: [] }
+              : { faithfulness: [] };
+
+          return HttpResponse.json({
+            id: "chatcmpl-test",
+            object: "chat.completion",
+            created: Date.now(),
+            model: "gpt-5-mini",
+            choices: [
+              {
+                index: 0,
+                message: {
+                  role: "assistant",
+                  content: null,
+                  tool_calls: [
+                    {
+                      id: "call_test",
+                      type: "function",
+                      function: {
+                        name: toolName ?? "extract_statements",
+                        arguments: JSON.stringify(toolArgs),
+                      },
+                    },
+                  ],
+                },
+                finish_reason: "tool_calls",
+              },
+            ],
+            usage: {
+              prompt_tokens: 10,
+              completion_tokens: 20,
+              total_tokens: 30,
+            },
+          });
+        },
+      ),
+    );
+
+    init({
+      client: new OpenAI({
+        apiKey: "test-api-key",
+        baseURL: "https://api.openai.com/v1",
+      }),
+    });
+
+    const result = await Faithfulness({
+      input: "Who won?",
+      output: "I don't know.",
+      context: "Some context.",
+    });
+
+    expect(result.score).toBe(0);
+  });
 });
 
 describe("AnswerCorrectness custom embedding model", () => {

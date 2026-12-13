@@ -181,3 +181,15 @@ test("Semantic JSON Test", async () => {
     }
   }
 });
+
+test("JSONDiff returns 0 when all child sub-scores are null", async () => {
+  const nullScorer = () => ({ name: "NullScorer", score: null });
+
+  const result = await JSONDiff({
+    output: { a: "foo" },
+    expected: { a: "bar" },
+    stringScorer: nullScorer,
+  });
+
+  expect(result.score).toBe(0);
+});

@@ -245,7 +245,9 @@ async function jsonDiff(
         ),
       )
     ).filter((s) => s !== null) as number[];
-    return baseScores.reduce((acc, s) => acc + s, 0) / baseScores.length;
+    return baseScores.length > 0
+      ? baseScores.reduce((acc, s) => acc + s, 0) / baseScores.length
+      : 0;
   } else if (isArray(o1) && isArray(o2)) {
     if (o1.length === 0 && o2.length === 0) {
       return 1;

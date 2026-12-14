@@ -1,7 +1,15 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { OpenAI } from "openai";
-import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  test,
+  vi,
+} from "vitest";
 import {
   AnswerCorrectness,
   AnswerRelevancy,
@@ -221,11 +229,41 @@ describe("AnswerCorrectness custom embedding model", () => {
 
   afterEach(() => {
     server.resetHandlers();
+    vi.unstubAllEnvs();
     init();
   });
 
   afterAll(() => {
     server.close();
+  });
+
+  test("a zero-weight factuality judge makes no chat request", async () => {
+    let requests = 0;
+    server.use(
+      http.post("https://api.openai.com/v1/chat/completions", () => {
+        requests++;
+        return HttpResponse.json(
+          { error: { message: "Judge unavailable" } },
+          { status: 400 },
+        );
+      }),
+    );
+    init();
+    vi.stubEnv("OPENAI_API_KEY", undefined);
+    vi.stubEnv("BRAINTRUST_API_KEY", undefined);
+
+    const result = await AnswerCorrectness({
+      input: "Complete the word",
+      output: "cat",
+      expected: "cut",
+      factualityWeight: 0,
+      answerSimilarityWeight: 2,
+      answerSimilarity: () => ({ name: "local", score: 2 / 3 }),
+    });
+
+    expect(requests).toBe(0);
+    expect(result.score).toBeCloseTo(2 / 3);
+    expect(result.metadata?.factuality).toBeNull();
   });
 
   test("AnswerCorrectness uses custom embedding model", async () => {
@@ -280,7 +318,7 @@ describe("AnswerCorrectness custom embedding model", () => {
       }),
     });
 
-    await AnswerCorrectness({
+    const result = await AnswerCorrectness({
       input: "What is the capital of France?",
       output: "Paris",
       expected: "Paris is the capital of France",
@@ -288,5 +326,10 @@ describe("AnswerCorrectness custom embedding model", () => {
     });
 
     expect(capturedEmbeddingModel).toBe("text-embedding-3-large");
+    expect(result.metadata?.factuality).toEqual({
+      TP: ["Paris is the capital"],
+      FP: [],
+      FN: [],
+    });
   });
 });

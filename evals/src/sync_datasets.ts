@@ -12,7 +12,7 @@ import path from "path";
 import fs from "fs";
 
 async function getCoqa(): Promise<z.infer<typeof coqaSchema>[]> {
-  const conn = getDuckDBConn();
+  const conn = await getDuckDBConn();
   return z.array(coqaSchema).parse(
     await duckq(
       conn,

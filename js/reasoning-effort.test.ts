@@ -10,7 +10,7 @@ describe("reasoning parameters", () => {
       name: "test",
       promptTemplate: "Evaluate: {{output}}",
       choiceScores: { good: 1, bad: 0 },
-      model: "o3-mini",
+      model: "gpt-6-luna",
       reasoningEffort: "high",
     });
 
@@ -28,7 +28,7 @@ describe("reasoning parameters", () => {
         name: "test",
         promptTemplate: "Evaluate: {{output}}",
         choiceScores: { good: 1, bad: 0 },
-        model: "o3-mini",
+        model: "gpt-6-luna",
         reasoningEffort: value,
       });
 
@@ -41,7 +41,7 @@ describe("reasoning parameters", () => {
       name: "test",
       promptTemplate: "Evaluate: {{output}}",
       choiceScores: { good: 1, bad: 0 },
-      model: "o3-mini",
+      model: "gpt-6-luna",
     });
 
     // TypeScript should allow passing reasoningEffort at runtime
@@ -55,7 +55,7 @@ describe("reasoning parameters", () => {
       name: "test",
       promptTemplate: "Evaluate: {{output}}",
       choiceScores: { good: 1, bad: 0 },
-      model: "claude-3-5-sonnet-20241022",
+      model: "claude-sonnet-4-6",
       reasoningEnabled: true,
     });
 
@@ -69,7 +69,7 @@ describe("reasoning parameters", () => {
       name: "test",
       promptTemplate: "Evaluate: {{output}}",
       choiceScores: { good: 1, bad: 0 },
-      model: "claude-3-5-sonnet-20241022",
+      model: "claude-sonnet-4-6",
       reasoningBudget: 2048,
     });
 
@@ -83,7 +83,7 @@ describe("reasoning parameters", () => {
       name: "test",
       promptTemplate: "Evaluate: {{output}}",
       choiceScores: { good: 1, bad: 0 },
-      model: "o3-mini",
+      model: "gpt-6-luna",
       reasoningEffort: "high",
       reasoningEnabled: true,
       reasoningBudget: 4096,

@@ -3,7 +3,7 @@
 This module provides a collection of pre-built LLM scorers for common evaluation tasks.
 
 All evaluators accept the following common arguments:
-- model: Model to use (defaults to gpt-5-mini)
+- model: Model to use (defaults to gpt-6-luna)
 - temperature: Controls randomness (0-1). If not specified, uses the model's default.
 - max_tokens: Maximum tokens to generate. If not specified, uses the model's default.
 - client: OpenAI client (defaults to global client from init())
@@ -76,17 +76,13 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 NO_COT_SUFFIX = """\
 Answer the question by calling `select_choice` with a single choice from {{__choices}}.
-""".strip().replace(
-    "\n", " "
-)
+""".strip().replace("\n", " ")
 
 COT_SUFFIX = """\
 Answer the question by calling `select_choice` with your reasoning in a step-by-step matter to be
 sure that your conclusion is correct. Avoid simply stating the correct answer at the outset. Select a
 single choice by setting the `choice` parameter to a single choice from {{__choices}}.
-""".strip().replace(
-    "\n", " "
-)
+""".strip().replace("\n", " ")
 
 # Deprecated: Use init(default_model="...") to configure the default model instead.
 DEFAULT_MODEL = "gpt-6-luna"
@@ -302,6 +298,7 @@ class ModelGradedSpec:
     use_cot: bool | None = None
     temperature: float | None = None
     max_tokens: int | None = None
+    reasoning_effort: str | None = None
 
 
 class LLMClassifier(OpenAILLMClassifier):
@@ -498,8 +495,10 @@ class LLMClassifier(OpenAILLMClassifier):
             spec_kwargs["temperature"] = spec.temperature
         if spec.max_tokens is not None:
             spec_kwargs["max_tokens"] = spec.max_tokens
+        if spec.reasoning_effort is not None:
+            spec_kwargs["reasoning_effort"] = spec.reasoning_effort
         # kwargs can override spec values
-        return cls(name, spec.prompt, spec.choice_scores, client=client, **spec_kwargs, **kwargs)
+        return cls(name, spec.prompt, spec.choice_scores, client=client, **{**spec_kwargs, **kwargs})
 
     @classmethod
     def from_spec_file(cls, name: str, path: str, client: Client | None = None, **kwargs):

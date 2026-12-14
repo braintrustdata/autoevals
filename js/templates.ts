@@ -1,5 +1,5 @@
 import { z } from "zod/v3";
-import * as yaml from "js-yaml";
+import type { ReasoningEffort } from "openai/resources/shared";
 
 import battle from "../templates/battle.yaml";
 import closed_q_a from "../templates/closed_q_a.yaml";
@@ -23,11 +23,14 @@ export const modelGradedSpecSchema = z.object({
   use_cot: z.boolean().optional(),
   temperature: z.number().optional(),
   max_tokens: z.number().optional(),
+  reasoning_effort: z
+    .custom<ReasoningEffort>((value) => typeof value === "string")
+    .optional(),
 });
 
 export type ModelGradedSpec = z.infer<typeof modelGradedSpecSchema>;
 
-const templateStrings = {
+const rawTemplates = {
   battle,
   closed_q_a,
   factuality,
@@ -46,10 +49,8 @@ const templateStrings = {
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
 export const templates = Object.fromEntries(
-  Object.entries(templateStrings).map(([name, template]) => [
+  Object.entries(rawTemplates).map(([name, template]) => [
     name,
-    modelGradedSpecSchema.parse(
-      typeof template === "string" ? yaml.load(template) : template,
-    ),
+    modelGradedSpecSchema.parse(template),
   ]),
-) as Record<keyof typeof templateStrings, ModelGradedSpec>;
+) as Record<keyof typeof rawTemplates, ModelGradedSpec>;

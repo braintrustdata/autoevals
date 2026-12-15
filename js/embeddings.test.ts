@@ -51,6 +51,61 @@ test("EmbeddingSimilarity scores the cosine similarity of the embeddings", async
   expect(result.score).toBeCloseTo(Math.SQRT1_2);
 });
 
+function mockEmbeddingClient(embeddings: Record<string, number[]>) {
+  return new OpenAI({
+    apiKey: "test-api-key",
+    fetch: async (_url, init) => {
+      const { input } = JSON.parse(String(init?.body));
+      const embedding = Buffer.from(
+        new Float32Array(embeddings[input]).buffer,
+      ).toString("base64");
+      return Response.json({
+        object: "list",
+        data: [{ object: "embedding", embedding, index: 0 }],
+        model: "text-embedding-3-small",
+        usage: { prompt_tokens: 1, total_tokens: 1 },
+      });
+    },
+  });
+}
+
+test.each([
+  ["one zero embedding", [0, 0, 0], [1, 0, 0]],
+  ["both zero embeddings", [0, 0, 0], [0, 0, 0]],
+  ["empty embeddings", [], []],
+])("EmbeddingSimilarity scores %s as 0, not NaN", async (_name, a, b) => {
+  const client = mockEmbeddingClient({ a, b });
+  for (const expectedMin of [0, 0.7]) {
+    const result = await EmbeddingSimilarity({
+      output: "a",
+      expected: "b",
+      expectedMin,
+      client,
+    });
+    expect(result.score).toBe(0);
+    expect(JSON.stringify(result)).toContain('"score":0');
+  }
+});
+
+test.each([
+  ["identical", [1, 0], [1, 0], 1],
+  ["orthogonal", [1, 0], [0, 1], 0],
+  ["opposite", [1, 0], [-1, 0], 0],
+  ["parallel", [2, 0], [5, 0], 1],
+])(
+  "EmbeddingSimilarity scores %s non-zero embeddings",
+  async (_n, a, b, want) => {
+    const client = mockEmbeddingClient({ a, b });
+    const result = await EmbeddingSimilarity({
+      output: "a",
+      expected: "b",
+      expectedMin: 0,
+      client,
+    });
+    expect(result.score).toBeCloseTo(want);
+  },
+);
+
 test("Embeddings Test", async () => {
   const prefix = "resource type: ";
   for (const { word, synonyms } of SYNONYMS) {

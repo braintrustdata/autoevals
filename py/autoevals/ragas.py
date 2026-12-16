@@ -1246,19 +1246,19 @@ class AnswerSimilarity(OpenAILLMScorer):
 
         self.model = model
 
-    async def _run_eval_async(self, output, expected=None, input=None, **kwargs):
+    async def _run_eval_async(self, output, expected=None, input=None, *, embedding_model=None, **kwargs):
         check_required("AnswerSimilarity", expected=expected, output=output)
 
-        return await EmbeddingSimilarity(client=self.client, model=self.model).eval_async(
-            output=output, expected=expected, **self.extra_args
-        )
+        return await EmbeddingSimilarity(
+            client=self.client, model=self.model if embedding_model is None else embedding_model
+        ).eval_async(output=output, expected=expected, **self.extra_args)
 
-    def _run_eval_sync(self, output, expected=None, input=None, **kwargs):
+    def _run_eval_sync(self, output, expected=None, input=None, *, embedding_model=None, **kwargs):
         check_required("AnswerSimilarity", expected=expected, output=output)
 
-        return EmbeddingSimilarity(client=self.client, model=self.model).eval(
-            output=output, expected=expected, **self.extra_args
-        )
+        return EmbeddingSimilarity(
+            client=self.client, model=self.model if embedding_model is None else embedding_model
+        ).eval(output=output, expected=expected, **self.extra_args)
 
 
 CORRECTNESS_PROMPT = """Given a ground truth and an answer, analyze each statement in the answer and classify them in one of the following categories:

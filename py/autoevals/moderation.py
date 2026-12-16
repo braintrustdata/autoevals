@@ -11,6 +11,8 @@ class Moderation(OpenAIScorer):
 
     This scorer uses OpenAI's moderation API to check for potentially harmful content in text.
     It returns a score of 0 if content is flagged as inappropriate, and 1 if it passes moderation.
+    For a batch of text inputs, every result must pass. The metadata reports the highest
+    score returned for each category.
 
     Args:
         threshold: Optional float to set a custom threshold for content flagging.
@@ -76,26 +78,34 @@ class Moderation(OpenAIScorer):
         self.threshold = threshold
 
     def _run_eval_sync(self, output, expected=None, **kwargs):
-        moderation_response = run_cached_request(
-            client=self.client, request_type=REQUEST_TYPE, input=output, **self.extra_args
-        )["results"][0]
-        return self.__postprocess_response(moderation_response)
+        results = run_cached_request(client=self.client, request_type=REQUEST_TYPE, input=output, **self.extra_args)[
+            "results"
+        ]
+        return self.__postprocess_response(results)
 
-    def __postprocess_response(self, moderation_response) -> Score:
+    def __postprocess_response(self, results) -> Score:
+        if not results:
+            raise ValueError("The moderation API returned no results")
+
+        category_scores = {}
+        for result in results:
+            for category, score in result["category_scores"].items():
+                category_scores[category] = max(category_scores.get(category, score), score)
+
         return Score(
             name=self._name(),
-            score=self.compute_score(moderation_response, self.threshold),
+            score=min(self.compute_score(result, self.threshold) for result in results),
             metadata={
                 "threshold": self.threshold,
-                "category_scores": moderation_response["category_scores"],
+                "category_scores": category_scores,
             },
         )
 
     async def _run_eval_async(self, output, expected=None, **kwargs) -> Score:
-        moderation_response = (
+        results = (
             await arun_cached_request(client=self.client, request_type=REQUEST_TYPE, input=output, **self.extra_args)
-        )["results"][0]
-        return self.__postprocess_response(moderation_response)
+        )["results"]
+        return self.__postprocess_response(results)
 
     @staticmethod
     def compute_score(moderation_result, threshold):

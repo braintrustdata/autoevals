@@ -1,4 +1,7 @@
-from pytest import approx
+import gc
+import warnings
+
+from pytest import approx, mark, raises
 
 from autoevals.list import ListContains
 from autoevals.number import NumericDiff
@@ -78,6 +81,25 @@ def test_list_contains():
     assert (
         ListContains(pairwise_evaluator=LevenshteinScorer(), allow_extra_entities=True)(["a", "b"], ["a"]).score == 1
     )
+
+
+@mark.asyncio
+async def test_list_contains_does_not_leave_unawaited_pairs_on_error():
+    class FailingPairwiseScorer(LevenshteinScorer):
+        async def _run_eval_async(self, output, expected=None, **kwargs):
+            if output == "unavailable":
+                raise ValueError("judge unavailable")
+            return self._run_eval_sync(output, expected, **kwargs)
+
+    scorer = ListContains(pairwise_scorer=FailingPairwiseScorer())
+    with warnings.catch_warnings(record=True) as captured:
+        warnings.simplefilter("always", RuntimeWarning)
+        with raises(ValueError, match="judge unavailable"):
+            await scorer.eval_async(["unavailable", "later"], ["a", "b"])
+        gc.collect()
+
+    assert not any("was never awaited" in str(warning.message) for warning in captured)
+    assert (await scorer.eval_async(["a", "b"], ["b", "a"])).score == 1
 
 
 def test_exact_match():

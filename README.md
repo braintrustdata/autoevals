@@ -121,8 +121,8 @@ Set the `BRAINTRUST_API_KEY` environment variable to authenticate Gateway reques
 # NOTE: ensure BRAINTRUST_API_KEY is set in your environment
 from autoevals.llm import *
 
-# Create an LLM-based evaluator using the Claude 3.5 Sonnet model from Anthropic
-evaluator = Factuality(model="claude-3-5-sonnet-latest")
+# Create an LLM-based evaluator using the Claude Sonnet 4.6 model from Anthropic
+evaluator = Factuality(model="claude-sonnet-4-6")
 
 # Evaluate an example LLM completion
 input = "Which country has the highest population?"
@@ -147,9 +147,9 @@ import { Factuality } from "autoevals";
   const output = "People's Republic of China";
   const expected = "China";
 
-  // Run an LLM-based evaluator using the Claude 3.5 Sonnet model from Anthropic
+  // Run an LLM-based evaluator using the Claude Sonnet 4.6 model from Anthropic
   const result = await Factuality({
-    model: "claude-3-5-sonnet-latest",
+    model: "claude-sonnet-4-6",
     output,
     expected,
     input,

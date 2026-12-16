@@ -3,6 +3,7 @@
 *.swo
 data
 venv
+.nox
 .env
 .direnv
 .DS_STORE

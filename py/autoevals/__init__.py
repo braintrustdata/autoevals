@@ -61,7 +61,7 @@ client = AsyncOpenAI(
 )
 
 # Initialize with the client and default model
-init(client=client, default_model="claude-3-5-sonnet-20241022")
+init(client=client, default_model="claude-sonnet-4-6")
 
 # All evaluators will now use Claude by default
 evaluator = Factuality()

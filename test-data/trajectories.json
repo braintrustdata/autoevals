@@ -81,7 +81,7 @@
                       "content": "Hello there! Thanks for calling Acme Supply, this is Sam. How can I help you with your order today?"
                     }
                   ],
-                  "model": "gemini-2.5-flash",
+                  "model": "gemini-4-neon",
                   "usage": {
                     "prompt_tokens": 575,
                     "completion_tokens": 81,
@@ -102,7 +102,7 @@
                 }
               }
             ],
-            "model": "gemini-2.5-flash",
+            "model": "gemini-4-neon",
             "start_time": "2026-11-12T15:25:04.816692Z",
             "end_time": "2026-11-12T15:25:11.219397Z"
           },
@@ -199,7 +199,7 @@
                       ]
                     }
                   ],
-                  "model": "gemini-2.5-flash",
+                  "model": "gemini-4-neon",
                   "usage": {
                     "prompt_tokens": 621,
                     "completion_tokens": 78,
@@ -256,7 +256,7 @@
                       "content": "Order one zero one four, for a Desk Lamp, was shipped and should arrive by October twenty-sixth, two thousand twenty-seven."
                     }
                   ],
-                  "model": "gemini-2.5-flash",
+                  "model": "gemini-4-neon",
                   "usage": {
                     "prompt_tokens": 736,
                     "completion_tokens": 31,
@@ -276,7 +276,7 @@
                 }
               }
             ],
-            "model": "gemini-2.5-flash",
+            "model": "gemini-4-neon",
             "start_time": "2026-11-12T15:25:15.168204Z",
             "end_time": "2026-11-12T15:25:26.969416Z"
           },
@@ -326,7 +326,7 @@
                       "content": "You're very welcome! Is there anything else I can help you with today?"
                     }
                   ],
-                  "model": "gemini-2.5-flash",
+                  "model": "gemini-4-neon",
                   "usage": {
                     "prompt_tokens": 771,
                     "completion_tokens": 17,
@@ -346,7 +346,7 @@
                 }
               }
             ],
-            "model": "gemini-2.5-flash",
+            "model": "gemini-4-neon",
             "start_time": "2026-11-12T15:25:32.553372Z",
             "end_time": "2026-11-12T15:25:34.519986Z",
             "interrupted": true
@@ -424,7 +424,7 @@
                       ]
                     }
                   ],
-                  "model": "gemini-2.5-flash",
+                  "model": "gemini-4-neon",
                   "usage": {
                     "prompt_tokens": 786,
                     "completion_tokens": 33,
@@ -459,7 +459,7 @@
                 }
               }
             ],
-            "model": "gemini-2.5-flash",
+            "model": "gemini-4-neon",
             "start_time": "2026-11-12T15:25:34.519920Z",
             "end_time": "2026-11-12T15:25:38.037223Z"
           }
@@ -521,7 +521,7 @@
         "turns": [
           {
             "end_time": "2026-11-16T15:49:01.542Z",
-            "model": "gpt-5-mini",
+            "model": "gpt-6-luna",
             "request": [
               {
                 "content": "You are a support agent for an online shop. Use lookup_order before answering questions about an order. Confirm with the customer before cancelling, then call cancel_order.",
@@ -614,7 +614,7 @@
           },
           {
             "end_time": "2026-11-16T15:49:04.426Z",
-            "model": "gpt-5-mini",
+            "model": "gpt-6-luna",
             "request": [
               {
                 "content": "You are a support agent for an online shop. Use lookup_order before answering questions about an order. Confirm with the customer before cancelling, then call cancel_order.",
@@ -706,7 +706,7 @@
           },
           {
             "end_time": "2026-11-16T15:49:15.107Z",
-            "model": "gpt-5-mini",
+            "model": "gpt-6-luna",
             "request": [
               {
                 "content": "You are a support agent for an online shop. Use lookup_order before answering questions about an order. Confirm with the customer before cancelling, then call cancel_order.",
@@ -820,7 +820,7 @@
         "turns": [
           {
             "end_time": "2026-11-16T15:49:22.089Z",
-            "model": "gpt-5-mini",
+            "model": "gpt-6-luna",
             "request": [
               {
                 "content": "You are a support agent for an online shop. Use lookup_order before answering questions about an order. Confirm with the customer before cancelling, then call cancel_order.",

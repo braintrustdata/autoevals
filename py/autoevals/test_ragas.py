@@ -226,7 +226,7 @@ def test_answer_correctness_uses_custom_embedding_model():
                 "id": "test-id",
                 "object": "chat.completion",
                 "created": 1234567890,
-                "model": "gpt-5-mini",
+                "model": "gpt-5.4-mini",
                 "choices": [
                     {
                         "index": 0,
@@ -256,7 +256,7 @@ def test_answer_correctness_uses_custom_embedding_model():
                 "id": "test-id",
                 "object": "response",
                 "created": 1234567890,
-                "model": "gpt-5-mini",
+                "model": "gpt-5.4-mini",
                 "output": [
                     {
                         "type": "function_call",

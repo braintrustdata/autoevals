@@ -10,6 +10,7 @@ import {
   Summary,
   Translation,
   VoiceDeadAir,
+  VoiceDelivery,
   VoiceInterruptions,
   VoiceTaskCompletion,
   VoiceTranscriptionAccuracy,
@@ -105,6 +106,11 @@ export const Evaluators: {
         template: templates.translation,
         requiresExtraParams: true,
       },
+    ],
+  },
+  {
+    label: "Voice",
+    methods: [
       {
         method: VoiceTaskCompletion,
         description:
@@ -128,6 +134,12 @@ export const Evaluators: {
         description:
           "Test whether a voice agent let the user finish speaking and stopped when the user broke in, from the call recording and trajectory.",
         template: templates.voice_interruptions,
+      },
+      {
+        method: VoiceDelivery,
+        description:
+          "Test whether a voice agent spoke naturally and responded to the caller with an appropriate tone, from the call recording and trajectory.",
+        template: templates.voice_delivery,
       },
     ],
   },

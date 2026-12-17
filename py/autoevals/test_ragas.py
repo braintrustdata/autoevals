@@ -119,11 +119,37 @@ def test_context_relevancy_score_normal_case():
 
     result = scorer._postprocess(context, mock_response)
 
-    # Score should be len("Hello world") / len(context) = 11 / 54 ≈ 0.204
-    expected_score = len("Hello world") / len(context)
+    # Whitespace is not counted: len("Helloworld") / 45 ≈ 0.222
+    expected_score = len("Helloworld") / len(context.replace(" ", ""))
     assert result.score == pytest.approx(expected_score, rel=1e-3)
     assert result.score <= 1.0
     assert result.score >= 0.0
+
+
+def test_context_relevancy_fully_relevant_list_context_scores_one():
+    scorer = ContextRelevancy()
+    context = ["Paris is the capital of France.", "The Eiffel Tower is in Paris.", "Paris has 2.1 million residents."]
+    mock_response = {
+        "choices": [
+            {
+                "message": {
+                    "tool_calls": [
+                        {
+                            "function": {
+                                "arguments": json.dumps(
+                                    {"sentences": [{"sentence": s, "reasons": []} for s in context]}
+                                )
+                            }
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+
+    result = scorer._postprocess("\n".join(context), mock_response)
+
+    assert result.score == 1.0
 
 
 def test_faithfulness_extracts_statements_from_output(monkeypatch):

@@ -200,8 +200,8 @@ describe("ContextRelevancy score clamping", () => {
       context,
     });
 
-    // Score should be len("Hello world") / len(context) = 11 / 79 ≈ 0.139
-    const expectedScore = "Hello world".length / context.length;
+    const expectedScore =
+      "Helloworld".length / context.replace(/\s/g, "").length;
     expect(result.score).toBeCloseTo(expectedScore, 2);
     expect(result.score).toBeLessThanOrEqual(1);
     expect(result.score).toBeGreaterThanOrEqual(0);

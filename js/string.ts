@@ -8,7 +8,7 @@ import { makePartial, ScorerWithPartial } from "./partial";
  */
 export const Levenshtein: ScorerWithPartial<string, {}> = makePartial(
   (args) => {
-    if (args.expected === undefined) {
+    if (args.expected == null) {
       throw new Error("LevenshteinScorer requires an expected value");
     }
 
@@ -50,7 +50,7 @@ export const EmbeddingSimilarity: ScorerWithPartial<
     model?: string;
   } & OpenAIAuth
 > = makePartial(async (args) => {
-  if (args.expected === undefined) {
+  if (args.expected == null) {
     throw new Error("EmbeddingSimilarity requires an expected value");
   }
 

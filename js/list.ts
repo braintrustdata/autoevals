@@ -16,7 +16,7 @@ export const ListContains: ScorerWithPartial<
   }
 > = makePartial(async (args) => {
   const { output, expected, allowExtraEntities } = args;
-  if (expected === undefined) {
+  if (expected == null) {
     throw new Error("ListContains requires an expected value");
   }
 

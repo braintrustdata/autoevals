@@ -5,7 +5,7 @@ from typing import cast
 import pytest
 import respx
 from httpx import Response
-from openai import OpenAI
+from openai import AsyncOpenAI, OpenAI
 from pydantic import BaseModel
 
 from autoevals import init
@@ -792,3 +792,30 @@ def test_llm_classifier_does_not_fetch_thread_when_template_does_not_use_it():
     classifier.eval(output="x", expected="y", trace=trace)
 
     assert trace.calls == 0
+
+
+@respx.mock
+def test_init_async_client_responses_api():
+    respx.route(method="POST", path__regex=r".*/responses$").respond(
+        json={
+            "id": "resp-test",
+            "object": "response",
+            "created": 1734029028,
+            "model": "gpt-6-luna",
+            "output": [
+                {
+                    "type": "function_call",
+                    "call_id": "call_test",
+                    "name": "select_choice",
+                    "arguments": '{"choice": "1"}',
+                }
+            ],
+        }
+    )
+
+    init(AsyncOpenAI(api_key="test", base_url="https://api.openai.com/v1"))
+    classifier = LLMClassifier("test", "{{output}}", {"1": 1, "2": 0})
+
+    result = asyncio.run(classifier.eval_async(output="6"))
+
+    assert result.score == 1

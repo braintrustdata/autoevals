@@ -100,7 +100,11 @@ function cosineSimilarity(a: number[], b: number[]): number | null {
     normA += a[i] * a[i];
     normB += b[i] * b[i];
   }
-  return dot / Math.sqrt(normA * normB);
+  const magnitude = Math.sqrt(normA * normB);
+  if (magnitude === 0) {
+    return 0;
+  }
+  return dot / magnitude;
 }
 
 function scaleScore(score: number, expectedMin: number): number {

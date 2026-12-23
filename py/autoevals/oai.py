@@ -1,4 +1,5 @@
 import asyncio
+import inspect
 import os
 import sys
 import textwrap
@@ -355,6 +356,13 @@ class LLMClient:
                     if _uses_responses_api(model) or use_responses_api:
                         responses_params = prepare_responses_params(kwargs)
                         response = responses_create(**responses_params)
+                        # init() builds this wrapper for async clients too.
+                        if inspect.isawaitable(response):
+
+                            async def convert_awaited() -> Any:
+                                return convert_responses_to_chat_completion(await response)
+
+                            return convert_awaited()
                         return convert_responses_to_chat_completion(response)
                     return chat_complete(**kwargs)
 

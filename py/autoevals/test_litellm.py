@@ -103,6 +103,21 @@ def test_litellm_responses_create_translates_input_to_messages(mocker):
     assert kwargs["temperature"] == 0.1
 
 
+def test_litellm_responses_create_translates_reasoning_effort(mocker):
+    stub = mocker.patch("litellm.completion", return_value=_fake_completion_response("ok"))
+    client = LiteLLMClient(api_key="sk-test")
+
+    client.responses.create(
+        model="gpt-5-mini",
+        input=[{"role": "user", "content": "ping"}],
+        reasoning={"effort": "low"},
+    )
+
+    kwargs = stub.call_args.kwargs
+    assert kwargs["reasoning_effort"] == "low"
+    assert "reasoning" not in kwargs
+
+
 def test_litellm_responses_create_translates_responses_api_tool_schema(mocker):
     """autoevals' prepare_responses_params emits flat tool schema {type, name,
     description, parameters}. LiteLLM (via Chat-Completions) wants nested schema

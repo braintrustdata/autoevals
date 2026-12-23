@@ -141,6 +141,10 @@ def _responses_params_to_chat_kwargs(kwargs: dict[str, Any]) -> dict[str, Any]:
             else:
                 translated.append(tool)
         chat_kwargs["tools"] = translated
+    # Chat-Completions takes reasoning.effort as the flat reasoning_effort.
+    reasoning = chat_kwargs.pop("reasoning", None)
+    if reasoning and reasoning.get("effort") is not None:
+        chat_kwargs.setdefault("reasoning_effort", reasoning["effort"])
     return chat_kwargs
 
 

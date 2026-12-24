@@ -100,6 +100,7 @@
  * @module ragas
  */
 import mustache from "mustache";
+import { escapeValue } from "./render-messages";
 
 import { Scorer, ScorerArgs } from "./score";
 import { LLMArgs } from "./llm";
@@ -188,7 +189,7 @@ export const ContextEntityRecall: ScorerWithPartial<
     messages: [
       {
         role: "user",
-        content: mustache.render(ENTITY_PROMPT, { text }),
+        content: mustache.render(ENTITY_PROMPT, { text }, undefined, { escape: escapeValue }),
       },
     ],
     tools: [
@@ -266,7 +267,7 @@ export const ContextRelevancy: ScorerWithPartial<string, RagasArgs> =
             content: mustache.render(SENTENCE_PROMPT, {
               question: input,
               context,
-            }),
+            }, undefined, { escape: escapeValue }),
           },
         ],
         tools: [
@@ -369,7 +370,7 @@ export const ContextRecall: ScorerWithPartial<string, RagasArgs> = makePartial(
               question: input,
               answer: expected,
               context,
-            }),
+            }, undefined, { escape: escapeValue }),
           },
         ],
         tools: [
@@ -471,7 +472,7 @@ export const ContextPrecision: ScorerWithPartial<string, RagasArgs> =
               question: input,
               answer: expected,
               context,
-            }),
+            }, undefined, { escape: escapeValue }),
           },
         ],
         tools: [
@@ -598,7 +599,7 @@ export const Faithfulness: ScorerWithPartial<string, RagasArgs> = makePartial(
             content: mustache.render(LONG_FORM_ANSWER_PROMPT, {
               question: input,
               answer: output,
-            }),
+            }, undefined, { escape: escapeValue }),
           },
         ],
         tools: [
@@ -629,7 +630,7 @@ export const Faithfulness: ScorerWithPartial<string, RagasArgs> = makePartial(
             content: mustache.render(NLI_STATEMENTS_PROMPT, {
               context,
               statements,
-            }),
+            }, undefined, { escape: escapeValue }),
           },
         ],
         tools: [
@@ -742,7 +743,7 @@ export const AnswerRelevancy: ScorerWithPartial<
               content: mustache.render(QUESTION_GEN_PROMPT, {
                 answer: output,
                 context,
-              }),
+              }, undefined, { escape: escapeValue }),
             },
           ],
           tools: [
@@ -921,7 +922,7 @@ export const AnswerCorrectness: ScorerWithPartial<
               question: input,
               answer: output,
               ground_truth: expected,
-            }),
+            }, undefined, { escape: escapeValue }),
           },
         ],
         tools: [

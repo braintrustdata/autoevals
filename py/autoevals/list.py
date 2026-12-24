@@ -25,18 +25,13 @@ class ListContains(ScorerWithPartial):
         if expected is None:
             raise ValueError("ListContains requires an expected value")
 
-        similarities_futures = [
+        similarities = [
             [
-                self.pairwise_scorer._run_eval_async(output=output_item, expected=expected_item)
+                (await self.pairwise_scorer._run_eval_async(output=output_item, expected=expected_item)).score
                 for expected_item in expected
             ]
             for output_item in output
         ]
-
-        similarities = []
-
-        for similarity_futures in similarities_futures:
-            similarities.append([(await similarity_future).score for similarity_future in similarity_futures])
 
         return self._compute_score(output, expected, similarities, **kwargs)
 

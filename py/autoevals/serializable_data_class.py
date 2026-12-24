@@ -1,6 +1,42 @@
 import dataclasses
 import json
-from typing import Union, get_origin
+import types
+from typing import Any, Union, get_args, get_origin
+
+
+def _deserialize_value(field_type: Any, value: Any) -> Any:
+    if isinstance(value, dict) and isinstance(field_type, type) and issubclass(field_type, SerializableDataClass):
+        return field_type.from_dict_deep(value)
+    origin = get_origin(field_type)
+    if origin in (Union, types.UnionType):
+        args = get_args(field_type)
+        if value is None and type(None) in args:
+            return None
+        for t in args:
+            if t is type(None):
+                continue
+            if isinstance(value, dict) and isinstance(t, type) and issubclass(t, SerializableDataClass):
+                try:
+                    return t.from_dict_deep(value)
+                except TypeError:
+                    pass
+            elif isinstance(value, list) and get_origin(t) is list:
+                try:
+                    converted = _deserialize_value(t, value)
+                except TypeError:
+                    continue
+                if converted is not value:
+                    return converted
+        return value
+    if isinstance(value, list) and origin is list:
+        args = get_args(field_type)
+        if len(args) == 1:
+            elem_type = args[0]
+            if isinstance(elem_type, type) and issubclass(elem_type, SerializableDataClass):
+                return [elem_type.from_dict_deep(i) if isinstance(i, dict) else i for i in value]
+            if get_origin(elem_type) in (Union, types.UnionType):
+                return [_deserialize_value(elem_type, i) for i in value]
+    return value
 
 
 class SerializableDataClass:
@@ -28,38 +64,5 @@ class SerializableDataClass:
         """Deserialize the object from a dictionary. This method
         is deep and will call from_dict_deep() on nested objects."""
         fields = {f.name: f for f in dataclasses.fields(cls)}
-        filtered = {}
-        for k, v in d.items():
-            if k not in fields:
-                continue
-
-            if (
-                isinstance(v, dict)
-                and isinstance(fields[k].type, type)
-                and issubclass(fields[k].type, SerializableDataClass)
-            ):
-                filtered[k] = fields[k].type.from_dict_deep(v)
-            elif get_origin(fields[k].type) == Union:
-                for t in fields[k].type.__args__:
-                    if t == type(None) and v is None:
-                        filtered[k] = None
-                        break
-                    if isinstance(t, type) and issubclass(t, SerializableDataClass) and v is not None:
-                        try:
-                            filtered[k] = t.from_dict_deep(v)
-                            break
-                        except TypeError:
-                            pass
-                else:
-                    filtered[k] = v
-            elif (
-                isinstance(v, list)
-                and get_origin(fields[k].type) == list
-                and len(fields[k].type.__args__) == 1
-                and isinstance(fields[k].type.__args__[0], type)
-                and issubclass(fields[k].type.__args__[0], SerializableDataClass)
-            ):
-                filtered[k] = [fields[k].type.__args__[0].from_dict_deep(i) for i in v]
-            else:
-                filtered[k] = v
+        filtered = {k: _deserialize_value(fields[k].type, v) for k, v in d.items() if k in fields}
         return cls(**filtered)

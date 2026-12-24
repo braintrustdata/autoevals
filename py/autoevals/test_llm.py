@@ -13,6 +13,7 @@ from autoevals.llm import (
     DEFAULT_MODEL,
     Battle,
     Factuality,
+    Humor,
     LLMClassifier,
     OpenAILLMClassifier,
     build_classification_tools,
@@ -819,3 +820,28 @@ def test_init_async_client_responses_api():
     result = asyncio.run(classifier.eval_async(output="6"))
 
     assert result.score == 1
+
+
+def test_from_spec_file_reads_each_path(tmp_path):
+    first = tmp_path / "first.yaml"
+    first.write_text('prompt: "First: {{output}}"\nchoice_scores: {"A": 1, "B": 0}\n')
+    second = tmp_path / "second.yaml"
+    second.write_text('prompt: "Second: {{output}}"\nchoice_scores: {"Yes": 1, "No": 0}\n')
+
+    LLMClassifier.from_spec_file("shared-name", str(first))
+    classifier = LLMClassifier.from_spec_file("shared-name", str(second))
+
+    assert classifier.choice_scores == {"Yes": 1, "No": 0}
+    assert classifier.messages[0]["content"].startswith("Second: {{output}}")
+
+
+def test_from_spec_file_named_like_builtin_scorer(tmp_path):
+    builtin = Humor(client=OpenAI(api_key="test-api-key"))
+    assert set(builtin.choice_scores) == {"Yes", "No", "Unsure"}
+
+    path = tmp_path / "humor.yaml"
+    path.write_text('prompt: "Rate the joke: {{output}}"\nchoice_scores: {"funny": 1, "flat": 0}\n')
+    classifier = LLMClassifier.from_spec_file("Humor", str(path))
+
+    assert classifier.choice_scores == {"funny": 1, "flat": 0}
+    assert classifier.messages[0]["content"].startswith("Rate the joke: {{output}}")

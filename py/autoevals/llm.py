@@ -502,10 +502,11 @@ class LLMClassifier(OpenAILLMClassifier):
 
     @classmethod
     def from_spec_file(cls, name: str, path: str, client: Client | None = None, **kwargs):
-        if cls._SPEC_FILE_CONTENTS[name] == "":
+        # Cache by path, not name: two spec files may share a classifier name.
+        if cls._SPEC_FILE_CONTENTS[path] == "":
             with open(path) as f:
-                cls._SPEC_FILE_CONTENTS[name] = f.read()
-        spec = yaml.safe_load(cls._SPEC_FILE_CONTENTS[name])
+                cls._SPEC_FILE_CONTENTS[path] = f.read()
+        spec = yaml.safe_load(cls._SPEC_FILE_CONTENTS[path])
         return cls.from_spec(name, ModelGradedSpec(**spec), client=client, **kwargs)
 
 

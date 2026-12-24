@@ -298,6 +298,8 @@ class LLMClient:
                     "model": kwargs["model"],
                     "input": kwargs["messages"],
                 }
+                if "span_info" in kwargs:
+                    responses_params["span_info"] = kwargs["span_info"]
 
                 # Transform tools from Chat Completions format to Responses API format
                 if "tools" in kwargs:

@@ -1,4 +1,5 @@
 import sys
+from types import SimpleNamespace
 from typing import Any, cast
 
 import openai
@@ -16,6 +17,7 @@ from autoevals.oai import (  # type: ignore[import]
     get_default_model,
     get_openai_wrappers,
     prepare_openai,
+    run_cached_request,
 )
 
 
@@ -301,3 +303,22 @@ def test_init_can_set_both_client_and_default_model():
 
     # Reset
     init(None)
+
+
+def test_wrapped_client_gets_scorer_purpose_on_responses_api(monkeypatch: pytest.MonkeyPatch):
+    class Wrapped(SimpleNamespace):
+        pass
+
+    monkeypatch.setattr("autoevals.oai.get_openai_wrappers", lambda: (Wrapped, lambda client: client))
+    calls = []
+    unused = SimpleNamespace(create=None)
+    client = Wrapped(
+        chat=SimpleNamespace(completions=unused),
+        responses=SimpleNamespace(create=lambda **kwargs: calls.append(kwargs) or {"output": []}),
+        embeddings=unused,
+        moderations=unused,
+    )
+
+    run_cached_request(client=LLMClient(openai=client), model="gpt-6-luna", messages=[])
+
+    assert calls[0]["span_info"] == {"span_attributes": {"purpose": "scorer"}}

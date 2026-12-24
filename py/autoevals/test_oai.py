@@ -1,11 +1,15 @@
+import asyncio
+import json
 import sys
 from typing import Any, cast
 
 import openai
 import pytest
+import respx
 from braintrust.oai import NamedWrapper, wrap_openai
 
 from autoevals import init  # type: ignore[import]
+from autoevals.llm import LLMClassifier  # type: ignore[import]
 from autoevals.oai import (  # type: ignore[import]
     GATEWAY_URL,
     LLMClient,
@@ -301,3 +305,40 @@ def test_init_can_set_both_client_and_default_model():
 
     # Reset
     init(None)
+
+
+@respx.mock
+@pytest.mark.parametrize("is_async", [False, True])
+def test_reasoning_params_are_sent_in_request_body(is_async):
+    tool_call = {
+        "id": "call_test",
+        "type": "function",
+        "function": {"name": "select_choice", "arguments": '{"choice": "1"}'},
+    }
+    route = respx.post(path__regex=r".*/chat/completions$").respond(
+        json={
+            "id": "chatcmpl-test",
+            "object": "chat.completion",
+            "created": 0,
+            "model": "claude-sonnet-4-6",
+            "choices": [
+                {"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "tool_calls": [tool_call]}}
+            ],
+        }
+    )
+    client_class = openai.AsyncOpenAI if is_async else openai.OpenAI
+    classifier = LLMClassifier(
+        "test",
+        "{{output}}",
+        {"1": 1},
+        model="claude-sonnet-4-6",
+        reasoning_enabled=True,
+        reasoning_budget=2048,
+        client=client_class(api_key="test", base_url="https://api.openai.com/v1"),
+    )
+
+    result = asyncio.run(classifier.eval_async(output="6")) if is_async else classifier.eval(output="6")
+
+    assert result.score == 1
+    body = json.loads(route.calls.last.request.content)
+    assert (body["reasoning_enabled"], body["reasoning_budget"]) == (True, 2048)

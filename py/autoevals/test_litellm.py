@@ -162,3 +162,13 @@ def test_init_accepts_litellm_client(mocker):
     # Calling through the wrapper should dispatch to litellm.completion
     result = wrapper.complete(model="openai/gpt-6-luna", messages=[{"role": "user", "content": "ping"}])
     assert result.choices[0].message.content == "init-ok"
+
+
+def test_litellm_receives_reasoning_params_as_keyword_arguments(mocker):
+    client = LLMClient(openai=LiteLLMClient())
+
+    completion = mocker.patch("litellm.completion", return_value=_fake_completion_response())
+    client.complete(model="claude-sonnet-4-6", messages=[], reasoning_enabled=True)
+
+    assert completion.call_args.kwargs["reasoning_enabled"] is True
+    assert "extra_body" not in completion.call_args.kwargs

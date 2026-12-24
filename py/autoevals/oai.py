@@ -335,6 +335,13 @@ class LLMClient:
 
                 return responses_params
 
+            def prepare_chat_params(kwargs: dict[str, Any]) -> dict[str, Any]:
+                """Send parameters the OpenAI SDK does not know in the request body."""
+                extra = {k: kwargs.pop(k) for k in ("reasoning_enabled", "reasoning_budget") if k in kwargs}
+                if extra:
+                    kwargs["extra_body"] = {**kwargs.get("extra_body", {}), **extra}
+                return kwargs
+
             if self.is_async:
 
                 async def complete_wrapper(**kwargs: Any) -> Any:
@@ -345,7 +352,7 @@ class LLMClient:
                         responses_params = prepare_responses_params(kwargs)
                         response = await responses_create(**responses_params)
                         return convert_responses_to_chat_completion(response)
-                    return await chat_complete(**kwargs)
+                    return await chat_complete(**prepare_chat_params(kwargs))
 
             else:
 
@@ -364,7 +371,7 @@ class LLMClient:
 
                             return convert_awaited()
                         return convert_responses_to_chat_completion(response)
-                    return chat_complete(**kwargs)
+                    return chat_complete(**prepare_chat_params(kwargs))
 
             self.complete = complete_wrapper
             self.embed = self.openai.embeddings.create

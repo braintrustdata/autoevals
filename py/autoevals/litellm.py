@@ -26,6 +26,11 @@ from __future__ import annotations
 from typing import Any, Optional
 
 
+def _unpack_extra_body(kwargs: dict[str, Any]) -> dict[str, Any]:
+    """LiteLLM takes provider parameters as keyword arguments."""
+    return {**kwargs.pop("extra_body", {}), **kwargs}
+
+
 class _LiteLLMChatCompletions:
     """Sync ``openai.chat.completions`` surface backed by ``litellm.completion``."""
 
@@ -40,7 +45,7 @@ class _LiteLLMChatCompletions:
             kwargs.setdefault("api_key", self._api_key)
         if self._base_url is not None:
             kwargs.setdefault("api_base", self._base_url)
-        return litellm.completion(**kwargs)
+        return litellm.completion(**_unpack_extra_body(kwargs))
 
 
 class _AsyncLiteLLMChatCompletions:
@@ -57,7 +62,7 @@ class _AsyncLiteLLMChatCompletions:
             kwargs.setdefault("api_key", self._api_key)
         if self._base_url is not None:
             kwargs.setdefault("api_base", self._base_url)
-        return await litellm.acompletion(**kwargs)
+        return await litellm.acompletion(**_unpack_extra_body(kwargs))
 
 
 class _LiteLLMChat:

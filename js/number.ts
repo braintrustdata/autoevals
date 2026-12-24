@@ -7,7 +7,7 @@ export const NumericDiff: ScorerWithPartial<number, {}> = makePartial(
   async (args) => {
     const { output, expected } = args;
 
-    if (expected === undefined) {
+    if (expected == null) {
       throw new Error("NumericDiff requires an expected value");
     }
 

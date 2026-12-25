@@ -4,7 +4,7 @@ import os
 
 import pytest
 
-from autoevals.llm import SCRIPT_DIR, LLMClassifier
+from autoevals.llm import SCRIPT_DIR, Factuality, LLMClassifier
 
 
 def test_reasoning_effort_in_constructor():
@@ -142,3 +142,12 @@ def test_voice_template_judge_settings_can_be_overridden():
 
     assert classifier.model == "gemini-4-hydrogen"
     assert classifier.extra_args.get("reasoning_effort") == "high"
+
+
+def test_reasoning_args_on_built_in_classifier():
+    """Built-in classifiers accept the same reasoning arguments as LLMClassifier."""
+    classifier = Factuality(reasoning_effort="low", reasoning_enabled=True, reasoning_budget=1024)
+
+    assert classifier.extra_args["reasoning_effort"] == "low"
+    assert classifier.extra_args["reasoning_enabled"] is True
+    assert classifier.extra_args["reasoning_budget"] == 1024

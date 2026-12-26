@@ -216,19 +216,17 @@ function extractTextContent(content: unknown): string {
  */
 export function formatMessageArrayAsText(messages: LLMMessage[]): string {
   const pendingToolCalls = new Map<string, PendingToolCall>();
-  for (const msg of messages) {
-    if (msg.role === "assistant" && Array.isArray(msg.content)) {
-      const calls = extractToolCalls(msg.content);
-      for (const [id, call] of calls) {
-        pendingToolCalls.set(id, call);
-      }
-    }
-  }
-
   const parts: string[] = [];
   for (const msg of messages) {
     const role = msg.role;
     const capitalizedRole = role.charAt(0).toUpperCase() + role.slice(1);
+
+    // A later turn can reuse a completed call's ID. Only register calls as we reach them.
+    if (role === "assistant" && Array.isArray(msg.content)) {
+      for (const [id, call] of extractToolCalls(msg.content)) {
+        pendingToolCalls.set(id, call);
+      }
+    }
 
     if (role === "tool" && Array.isArray(msg.content)) {
       const toolResults = formatToolResults(msg.content, pendingToolCalls);

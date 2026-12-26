@@ -196,11 +196,6 @@ def _extract_text_content(content: Any) -> str:
 
 def format_message_array_as_text(messages: list[Mapping[str, Any]]) -> str:
     pending_tool_calls: dict[str, _PendingToolCall] = {}
-    for msg in messages:
-        if msg.get("role") == "assistant" and isinstance(msg.get("content"), list):
-            for tool_call_id, pending in _extract_tool_calls(msg["content"]).items():
-                pending_tool_calls[tool_call_id] = pending
-
     parts: list[str] = []
     for msg in messages:
         role = msg.get("role", "")
@@ -208,6 +203,10 @@ def format_message_array_as_text(messages: list[Mapping[str, Any]]) -> str:
             role = str(role)
         capitalized_role = role[:1].upper() + role[1:]
         content = msg.get("content")
+
+        # A later turn can reuse a completed call's ID. Only register calls as we reach them.
+        if role == "assistant" and isinstance(content, list):
+            pending_tool_calls.update(_extract_tool_calls(content))
 
         if role == "tool" and isinstance(content, list):
             parts.extend(_format_tool_results(content, pending_tool_calls))

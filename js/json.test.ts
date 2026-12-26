@@ -129,6 +129,15 @@ test("Valid JSON Test", async () => {
   }
 });
 
+test("ValidJSON honors the boolean false schema", async () => {
+  const rejectAll = ValidJSON.partial({ schema: false });
+  for (const output of [{ answer: 42 }, "[1, 2]"]) {
+    expect((await ValidJSON({ output })).score).toBe(1);
+    expect((await ValidJSON({ output, schema: false })).score).toBe(0);
+    expect((await rejectAll({ output })).score).toBe(0);
+  }
+});
+
 test("Semantic JSON Test", async () => {
   const cases = [
     { a: '{"x": 1, "y": 2}', b: '{"y": 2, "x": 1}', expected: 1 },

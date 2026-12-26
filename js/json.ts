@@ -313,7 +313,7 @@ function validJSON<T>(output: any, schema?: Schema | JSONSchemaType<T>) {
   try {
     const parsed = typeof output === "string" ? JSON.parse(output) : output;
 
-    if (schema) {
+    if (schema !== undefined && schema !== null) {
       return validateSchema(parsed, schema);
     }
     if (isObject(parsed) || isArray(parsed)) {

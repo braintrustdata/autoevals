@@ -196,6 +196,29 @@ describe("renderMessages with thread variables", () => {
     expect(rendered[0].content).toContain("Simple response");
   });
 
+  it.each([
+    { lines: ["shipped"], expected: "Tool:\n  shipped" },
+    {
+      lines: ["order 42", "cancelled"],
+      expected: "Tool:\n  order 42\n  cancelled",
+    },
+    { lines: ["  "], expected: "" },
+  ])(
+    "{{thread}} renders tool text parts like string content ($lines)",
+    ({ lines, expected }) => {
+      function render(content: unknown) {
+        const thread = [{ role: "tool", tool_call_id: "call_1", content }];
+        return renderMessages([{ role: "user", content: "{{thread}}" }], {
+          thread,
+        })[0].content;
+      }
+
+      const parts = lines.map((text) => ({ type: "text", text }));
+      expect(render(parts)).toBe(expected);
+      expect(render(lines.join("\n"))).toBe(expected);
+    },
+  );
+
   it("computeThreadTemplateVars can expose thread_with_system separately", () => {
     const fullThread = [
       { role: "system", content: "You are a helpful assistant." },
@@ -211,9 +234,17 @@ describe("renderMessages with thread variables", () => {
   });
 
   it("{{thread_with_system}} renders full conversation and supports indexing", () => {
+    const thread = [
+      ...sampleThread,
+      {
+        role: "tool",
+        tool_call_id: "call_1",
+        content: [{ type: "text", text: "cancelled" }],
+      },
+    ];
     const fullThread = [
       { role: "system", content: "You are a helpful assistant." },
-      ...sampleThread,
+      ...thread,
     ];
     const messages: ChatCompletionMessageParam[] = [
       {
@@ -222,12 +253,12 @@ describe("renderMessages with thread variables", () => {
           "Full thread: {{thread_with_system}}\n\nFirst full: {{thread_with_system.0}}",
       },
     ];
-    const rendered = renderMessages(
-      messages,
-      computeThreadTemplateVars(sampleThread, fullThread),
-    );
+    const rendered = renderMessages(messages, {
+      ...computeThreadTemplateVars(thread, fullThread),
+    });
 
     expect(rendered[0].content).toContain("System:");
+    expect(rendered[0].content).toContain("Tool:\n  cancelled");
     expect(rendered[0].content).toContain("You are a helpful assistant.");
     expect(rendered[0].content).toContain(
       "First full: system: You are a helpful assistant.",

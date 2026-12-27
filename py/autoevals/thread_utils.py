@@ -161,6 +161,11 @@ def _format_tool_result(
 
 
 def _format_tool_results(content: list[Any], pending_tool_calls: dict[str, _PendingToolCall]) -> list[str]:
+    # Chat Completions tool replies may contain text parts instead of a string.
+    if all(_is_typed_part(part) and part["type"] == "text" for part in content):
+        text = _extract_text_content(content)
+        return [f"Tool:\n{_indent(text)}"] if text.strip() else []
+
     results: list[str] = []
     for part in content:
         if not _is_typed_part(part) or part["type"] != "tool_result":

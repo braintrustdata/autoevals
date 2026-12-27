@@ -74,3 +74,40 @@ async def test_moderation_considers_every_result(run_async, threshold, flagged, 
         "threshold": threshold,
         "category_scores": {"harassment": second_score, "violence": 0.2},
     }
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("run_async", [False, True])
+@pytest.mark.parametrize(
+    ("output", "error"),
+    [
+        (["first text", "second text"], "returned 1 results for 2 texts"),
+        # Multimodal parts can be one input, so one result is enough.
+        (
+            [
+                {"type": "text", "text": "first text"},
+                {"type": "image_url", "image_url": {"url": "https://example.com/image.png"}},
+            ],
+            None,
+        ),
+    ],
+)
+async def test_moderation_requires_a_result_for_every_text(run_async, output, error):
+    results = [{"flagged": False, "category_scores": {"harassment": 0.1}}]
+    with respx.mock as router:
+        router.post("https://moderation.example/v1/moderations").mock(
+            return_value=Response(200, json={"id": "modr-test", "model": "omni-moderation-latest", "results": results})
+        )
+
+        async def evaluate():
+            if run_async:
+                async with openai.AsyncOpenAI(api_key="test", base_url="https://moderation.example/v1") as client:
+                    return await Moderation(client=client).eval_async(output)
+            with openai.OpenAI(api_key="test", base_url="https://moderation.example/v1") as client:
+                return Moderation(client=client).eval(output)
+
+        if error:
+            with pytest.raises(ValueError, match=error):
+                await evaluate()
+        else:
+            assert (await evaluate()).score == 1

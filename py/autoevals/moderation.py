@@ -81,11 +81,14 @@ class Moderation(OpenAIScorer):
         results = run_cached_request(client=self.client, request_type=REQUEST_TYPE, input=output, **self.extra_args)[
             "results"
         ]
-        return self.__postprocess_response(results)
+        return self.__postprocess_response(output, results)
 
-    def __postprocess_response(self, results) -> Score:
+    def __postprocess_response(self, output, results) -> Score:
         if not results:
             raise ValueError("The moderation API returned no results")
+        # A list of texts gets one result per text. A list of multimodal parts can be a single input.
+        if isinstance(output, list) and all(isinstance(item, str) for item in output) and len(results) < len(output):
+            raise ValueError(f"The moderation API returned {len(results)} results for {len(output)} texts")
 
         category_scores = {}
         for result in results:
@@ -105,7 +108,7 @@ class Moderation(OpenAIScorer):
         results = (
             await arun_cached_request(client=self.client, request_type=REQUEST_TYPE, input=output, **self.extra_args)
         )["results"]
-        return self.__postprocess_response(results)
+        return self.__postprocess_response(output, results)
 
     @staticmethod
     def compute_score(moderation_result, threshold):

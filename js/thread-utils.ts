@@ -167,6 +167,12 @@ function formatToolResults(
   content: unknown[],
   pendingToolCalls: Map<string, PendingToolCall>,
 ): string[] {
+  // Chat Completions tool replies may contain text parts instead of a string.
+  if (content.every((part) => isTypedPart(part) && part.type === "text")) {
+    const text = extractTextContent(content);
+    return text.trim() ? [`Tool:\n${indent(text)}`] : [];
+  }
+
   const results: string[] = [];
 
   for (const part of content) {

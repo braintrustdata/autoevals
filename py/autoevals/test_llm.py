@@ -107,6 +107,31 @@ def test_render_messages_with_thread_variables():
     assert rendered[6]["content"].startswith("Messages:\n- user: Hello, how are you?")
 
 
+@pytest.mark.parametrize(
+    "lines,expected",
+    [
+        (["shipped"], "Tool:\n  shipped"),
+        (["order 42", "cancelled"], "Tool:\n  order 42\n  cancelled"),
+        (["  "], ""),
+    ],
+)
+def test_thread_renders_tool_text_parts_like_string_content(lines, expected):
+    classifier = OpenAILLMClassifier(
+        "test",
+        messages=[{"role": "user", "content": "{{thread}}"}],
+        model="gpt-6.2-sol",
+        choice_scores={"A": 1},
+        classification_tools=[],
+    )
+
+    def render(content):
+        thread = [{"role": "tool", "tool_call_id": "call_1", "content": content}]
+        return classifier._render_messages(**compute_thread_template_vars(thread))[0]["content"]
+
+    parts = [{"type": "text", "text": line} for line in lines]
+    assert render(parts) == render("\n".join(lines)) == expected
+
+
 def test_thread_template_detection_and_split_thread_vars():
     assert template_uses_thread_variables("{{thread_with_system}}")
 

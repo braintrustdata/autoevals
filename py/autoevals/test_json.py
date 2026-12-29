@@ -49,6 +49,23 @@ def test_json():
         assert evaluator(a, b).score == approx(expected, 1e-4)
 
 
+def test_json_diff_booleans_use_exact_equality():
+    cases = [
+        (True, True, 1),
+        (False, False, 1),
+        (True, False, 0),
+        (False, True, 0),
+        ({"ok": True}, {"ok": True}, 1),
+        ({"ok": True}, {"ok": False}, 0),
+        ([True], [False], 0),
+        ('{"ok": true}', '{"ok": false}', 0),
+    ]
+
+    evaluator = JSONDiff()
+    for output, expected_value, expected_score in cases:
+        assert evaluator(output, expected_value).score == expected_score, (output, expected_value, expected_score)
+
+
 def test_valid_json():
     cases = [
         ("1", 0, None),

@@ -180,6 +180,8 @@ class JSONDiff(ScorerWithPartial):
             return sum(base_scores) / max(len(o1), len(o2))
         elif isinstance(o1, str) and isinstance(o2, str):
             return self.string_scorer.eval(o1, o2).score
+        elif isinstance(o1, bool) and isinstance(o2, bool):
+            return 1 if o1 == o2 else 0
         elif (isinstance(o1, int) or isinstance(o1, float)) and (isinstance(o2, int) or isinstance(o2, float)):
             return self.number_scorer.eval(o1, o2).score
         elif o1 is None and o2 is None:

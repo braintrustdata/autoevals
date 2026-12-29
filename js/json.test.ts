@@ -49,6 +49,24 @@ test("JSON Object Test", async () => {
   }
 });
 
+test("JSONDiff scores booleans by exact equality", async () => {
+  const cases = [
+    { a: true, b: true, expected: 1 },
+    { a: false, b: false, expected: 1 },
+    { a: true, b: false, expected: 0 },
+    { a: false, b: true, expected: 0 },
+    { a: { ok: true }, b: { ok: true }, expected: 1 },
+    { a: { ok: true }, b: { ok: false }, expected: 0 },
+    { a: [true], b: [false], expected: 0 },
+    { a: '{"ok": true}', b: '{"ok": false}', expected: 0 },
+  ];
+
+  for (const { a, b, expected } of cases) {
+    const score = (await JSONDiff({ output: a, expected: b })).score;
+    expect(score).toBe(expected);
+  }
+});
+
 test("Valid JSON Test", async () => {
   const cases = [
     { output: "1", expected: 0 },

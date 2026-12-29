@@ -266,6 +266,8 @@ async function jsonDiff(
     );
   } else if (typeof o1 === "string" && typeof o2 === "string") {
     return (await stringScorer({ output: o1, expected: o2 })).score;
+  } else if (typeof o1 === "boolean" && typeof o2 === "boolean") {
+    return o1 === o2 ? 1 : 0;
   } else if (typeof o1 === "number" && typeof o2 === "number") {
     return (await numberScorer({ output: o1, expected: o2 })).score;
   } else if (

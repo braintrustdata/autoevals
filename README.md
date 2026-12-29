@@ -226,18 +226,31 @@ init({ client });
 
 ### Instance configuration
 
-Configure a client for a specific evaluator instance:
+Pass both `client` and `model` to use a different judge for one evaluator. Changing the client's base URL alone leaves the default model in place, which the endpoint may not serve.
+
+For example, set `SPICY_API_KEY` to your SpicyAPI key and `SPICY_MODEL` to a full text model ID. Choose a Chat Completions model that supports `tools` and a named `tool_choice`. `Factuality` asks the judge to call `select_choice` to return its verdict.
 
 <div className="tabs">
 
 #### Python
 
 ```python
-import openai
-from autoevals.llm import Factuality
+import os
 
-custom_client = openai.OpenAI(base_url="https://custom-api.example.com/v1/")
-evaluator = Factuality(client=custom_client)
+from autoevals.llm import Factuality
+from openai import OpenAI
+
+custom_client = OpenAI(
+    api_key=os.environ["SPICY_API_KEY"],
+    base_url="https://api.spicyapi.ai/v1",
+)
+evaluator = Factuality(client=custom_client, model=os.environ["SPICY_MODEL"])
+result = evaluator.eval(
+    output="Paris is the capital of France",
+    expected="Paris is the capital of France and has a population of over 2 million",
+    input="Tell me about Paris",
+)
+print(result.score)
 ```
 
 #### TypeScript
@@ -247,18 +260,28 @@ import OpenAI from "openai";
 import { Factuality } from "autoevals";
 
 (async () => {
+  const apiKey = process.env.SPICY_API_KEY;
+  const model = process.env.SPICY_MODEL;
+  if (!apiKey || !model) {
+    throw new Error(
+      "Set SPICY_API_KEY and SPICY_MODEL before running this example.",
+    );
+  }
+
   const customClient = new OpenAI({
-    baseURL: "https://custom-api.example.com/v1/",
+    apiKey,
+    baseURL: "https://api.spicyapi.ai/v1",
   });
 
   const result = await Factuality({
     client: customClient,
+    model,
     output: "Paris is the capital of France",
     expected:
       "Paris is the capital of France and has a population of over 2 million",
     input: "Tell me about Paris",
   });
-  console.log(result);
+  console.log(result.score);
 })();
 ```
 

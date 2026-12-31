@@ -7,8 +7,10 @@ from httpx import Response
 from openai import OpenAI
 
 import autoevals.ragas as ragas_module
+import autoevals.string as string_module
 from autoevals import init
 from autoevals.ragas import *
+from autoevals.string import EmbeddingSimilarity
 
 data = {
     "input": "Can starred docs from different workspaces be accessed in one place?",
@@ -262,3 +264,28 @@ def test_answer_correctness_uses_custom_embedding_model():
     )
 
     assert captured_embedding_model == "text-embedding-3-large"
+
+
+@pytest.mark.parametrize("cosine, expected_score", [(-0.6, 0), (0.6, 0.6), (0.8, 0.8), (1, 1)])
+@pytest.mark.parametrize("is_async", [False, True])
+def test_answer_similarity_uses_plain_cosine(monkeypatch, cosine: float, expected_score: float, is_async: bool):
+    vectors = {"answer": [1.0, 0.0], "truth": [cosine, (1 - cosine**2) ** 0.5]}
+
+    def fake_run_cached_request(**kwargs):
+        return {"data": [{"embedding": vectors[kwargs["input"]]}]}
+
+    async def fake_arun_cached_request(**kwargs):
+        return fake_run_cached_request(**kwargs)
+
+    monkeypatch.setattr(string_module, "run_cached_request", fake_run_cached_request)
+    monkeypatch.setattr(string_module, "arun_cached_request", fake_arun_cached_request)
+    monkeypatch.setattr(EmbeddingSimilarity, "_CACHE", {})
+
+    scorer = AnswerSimilarity()
+    if is_async:
+        result = asyncio.run(scorer.eval_async(output="answer", expected="truth"))
+    else:
+        result = scorer.eval(output="answer", expected="truth")
+
+    assert result.name == "AnswerSimilarity"
+    assert result.score == pytest.approx(expected_score)

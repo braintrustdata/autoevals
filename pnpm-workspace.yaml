@@ -15,4 +15,6 @@ trustPolicy: no-downgrade
 trustPolicyIgnoreAfter: 43200 # minutes (30 days)
 minimumReleaseAge: 20160 # 2 weeks (in minutes)
 minimumReleaseAgeExclude:
-  - minimatch@11.0.10 # GHSA-3924-r96c-gp9w
+  - minimatch@11.0.25 # GHSA-p9q2-3w37-w9wr
+  - brace-expansion@5.1.6 # required by minimatch@11.0.25
+  - "@isaacs/nonrecursive-glob-match@1.1.13" # required by minimatch@11.0.25

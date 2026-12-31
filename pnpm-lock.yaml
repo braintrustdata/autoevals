@@ -765,10 +765,10 @@ packages:
       "@types/node":
         optional: true
 
-  "@isaacs/nonrecursive-glob-match@1.1.0":
+  "@isaacs/nonrecursive-glob-match@1.1.13":
     resolution:
       {
-        integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==,
+        integrity: sha512-ap2HdFYRGVOtvlEWco4U6rroKG8eFIjVCZPggbCBzctGQ/b/U6AFpfYiQazEkpo7aHxf6e7rJjjuRttbcgCylQ==,
       }
 
   "@jridgewell/gen-mapping@0.3.13":
@@ -1466,10 +1466,10 @@ packages:
       }
     engines: { node: ">=18" }
 
-  brace-expansion@5.1.0:
+  brace-expansion@5.1.6:
     resolution:
       {
-        integrity: sha512-aa11Dv491GKnYqxaul3aRJ0szew7yMJMfZPnqD44NjGrZXoj62l41OEDDpdpC4eE2P88vBFfLuSyRhpG91NUvg==,
+        integrity: sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw==,
       }
     engines: { node: 20 || >=22 }
 
@@ -2241,10 +2241,10 @@ packages:
       }
     engines: { node: ">=18" }
 
-  minimatch@11.0.10:
+  minimatch@11.0.25:
     resolution:
       {
-        integrity: sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==,
+        integrity: sha512-Oru0C4Ixg+f5WOkcNlaA3a3ZSsLFuCcAlQ0WLA38XtPK55REJF5HwH2nU/c2uCwdDf4vpzrXsYQ/Bx4oigVlVA==,
       }
     engines: { node: 20 || >=22 }
 
@@ -3353,7 +3353,7 @@ snapshots:
     optionalDependencies:
       "@types/node": 20.19.43
 
-  "@isaacs/nonrecursive-glob-match@1.1.0": {}
+  "@isaacs/nonrecursive-glob-match@1.1.13": {}
 
   "@jridgewell/gen-mapping@0.3.13":
     dependencies:
@@ -3677,7 +3677,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  brace-expansion@5.1.0:
+  brace-expansion@5.1.6:
     dependencies:
       balanced-match: 4.0.4
 
@@ -3701,7 +3701,7 @@ snapshots:
       express: 5.3.0
       http-errors: 2.0.1
       meriyah: 6.1.4
-      minimatch: 11.0.10
+      minimatch: 11.0.25
       module-details-from-path: 1.0.4
       mustache: 4.2.0
       pluralize: 8.0.0
@@ -4142,10 +4142,10 @@ snapshots:
     dependencies:
       mime-db: 1.54.0
 
-  minimatch@11.0.10:
+  minimatch@11.0.25:
     dependencies:
-      "@isaacs/nonrecursive-glob-match": 1.1.0
-      brace-expansion: 5.1.0
+      "@isaacs/nonrecursive-glob-match": 1.1.13
+      brace-expansion: 5.1.6
 
   ml-array-max@2.0.0:
     dependencies:

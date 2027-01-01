@@ -88,6 +88,59 @@ test("Ragas end-to-end test", async () => {
   }
 }, 600000);
 
+describe("ContextEntityRecall", () => {
+  afterEach(() => init());
+
+  function entityClient(embeddings: Record<string, number[]>) {
+    return new OpenAI({
+      apiKey: "test-api-key",
+      fetch: async (url, options) => {
+        const { input } = JSON.parse(String(options?.body));
+        if (String(url).endsWith("/embeddings")) {
+          const embedding = Buffer.from(
+            new Float32Array(embeddings[input]).buffer,
+          ).toString("base64");
+          return Response.json({ data: [{ index: 0, embedding }] });
+        }
+        const entity = input[0].content.includes("NYC") ? "NYC" : "New York";
+        return Response.json({
+          output: [
+            {
+              type: "function_call",
+              name: "extract_entities",
+              arguments: JSON.stringify({ entities: [entity] }),
+            },
+          ],
+        });
+      },
+    });
+  }
+
+  const args = {
+    model: "gpt-5",
+    output: "NYC",
+    expected: "New York",
+    context: "NYC",
+  };
+
+  test("uses the per-call client for entity embeddings", async () => {
+    init({ client: entityClient({ NYC: [0, 1], "New York": [1, 0] }) });
+    const client = entityClient({ NYC: [1, 0], "New York": [1, 0] });
+
+    expect((await ContextEntityRecall(args)).score).toBe(0);
+    expect((await ContextEntityRecall({ ...args, client })).score).toBe(1);
+  });
+
+  test("honors a custom pairwise scorer", async () => {
+    const result = await ContextEntityRecall({
+      ...args,
+      client: entityClient({}),
+      pairwiseScorer: () => ({ name: "custom", score: 0.5 }),
+    });
+    expect(result.score).toBe(0.5);
+  });
+});
+
 // Tests for ContextRelevancy score clamping (#80)
 describe("ContextRelevancy score clamping", () => {
   const server = setupServer();

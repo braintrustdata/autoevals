@@ -205,11 +205,11 @@ export const ContextEntityRecall: ScorerWithPartial<
     cachedChatCompletion(makeArgs(expected), { client }),
     cachedChatCompletion(makeArgs(context), { client }),
   ]);
-
   const [expectedEntities, contextEntities] = responses.map(mustParseArgs);
 
   const score = await ListContains({
-    pairwiseScorer: args.pairwiseScorer ?? EmbeddingSimilarity,
+    pairwiseScorer:
+      args.pairwiseScorer ?? EmbeddingSimilarity.partial({ client }),
     allowExtraEntities: true,
     output: entitySchema.parse(contextEntities).entities,
     expected: entitySchema.parse(expectedEntities).entities,
